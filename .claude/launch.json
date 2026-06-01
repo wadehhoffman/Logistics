@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "logistics",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["server.js"],
+      "port": 3003
+    }
+  ]
+}

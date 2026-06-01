@@ -9,434 +9,714 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style>
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body { font-family: Arial, sans-serif; background: #f0f2f5; color: #333; }
-.header { background: linear-gradient(135deg, #1a3a5c 0%, #2c5f8a 100%); color: white; padding: 16px 24px; display: flex; align-items: center; gap: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
-.header h1 { font-size: 22px; font-weight: 700; }
-.header .subtitle { font-size: 13px; opacity: 0.8; margin-top: 2px; }
-.header-actions { margin-left: auto; display: flex; gap: 8px; }
-.header-btn { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); color: white; width: 40px; height: 40px; border-radius: 8px; font-size: 20px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
-.header-btn:hover { background: rgba(255,255,255,0.28); transform: rotate(20deg); }
-/* Settings modal — reuses .schedule-modal base with larger card */
-/* Higher specificity than .schedule-modal .modal-card (defined later in the file) */
-.schedule-modal.settings-modal .modal-card { width: 1400px; max-width: 96vw; max-height: 90vh; display: flex; flex-direction: column; padding: 20px; }
-.settings-table th, .settings-table td { white-space: nowrap; }
-.settings-table td:nth-child(4) { white-space: normal; }  /* Description column can wrap */
-.settings-modal .tab-bar { margin: 12px 0 0 0; }
-.settings-tab-content { display: none; padding: 16px 0; overflow-y: auto; flex: 1; min-height: 300px; }
-.settings-tab-content.active { display: block; }
-.settings-toolbar { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; }
-.settings-toolbar input[type="search"] { flex: 1; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 13px; }
-.settings-toolbar .btn-add { background: #2e7d32; color: white; padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
-.settings-toolbar .btn-add:hover { background: #1b5e20; }
-.settings-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.settings-table th { background: #f0f2f5; padding: 8px; text-align: left; font-weight: 700; color: #555; border-bottom: 1px solid #ddd; position: sticky; top: 0; }
-.settings-table td { padding: 6px 8px; border-bottom: 1px solid #eee; }
-.settings-table tr:hover { background: #fafbfc; }
-.settings-table .actions { display: flex; gap: 4px; }
-.settings-table .btn-sm { padding: 4px 8px; font-size: 11px; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; }
-.btn-edit { background: #1976d2; color: white; }
-.btn-edit:hover { background: #0d47a1; }
-.btn-delete { background: #c62828; color: white; }
-.btn-delete:hover { background: #8e0000; }
-.settings-form { background: #f7f9fb; border: 1px solid #dde3ea; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
-.settings-form h4 { margin-bottom: 12px; color: #1a3a5c; }
-.settings-form .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
-.settings-form label { display: block; font-size: 11px; font-weight: 700; color: #666; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
-.settings-form input[type="text"], .settings-form input[type="number"] { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 13px; }
-.settings-form .form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
-.settings-form .form-actions .btn { width: auto; padding: 8px 18px; font-size: 13px; }
-.activity-row { display: grid; grid-template-columns: 120px 130px 100px 80px 80px 1fr; gap: 10px; padding: 8px 10px; border-bottom: 1px solid #eee; font-size: 12px; align-items: center; }
-.activity-row:hover { background: #fafbfc; }
-.activity-row .activity-header { font-weight: 700; color: #555; background: #f0f2f5; }
-.activity-badge { display: inline-block; padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
-.badge-create { background: #e8f5e9; color: #2e7d32; }
-.badge-update { background: #e3f2fd; color: #1565c0; }
-.badge-delete { background: #ffebee; color: #c62828; }
-.badge-login, .badge-logout { background: #f5f5f5; color: #666; }
-.activity-details { font-family: 'Courier New', monospace; font-size: 11px; color: #555; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
-.activity-details.expanded { white-space: pre-wrap; word-break: break-all; }
-/* Drivers modal */
-.schedule-modal.drivers-modal .modal-card { width: 1400px; max-width: 96vw; max-height: 90vh; display: flex; flex-direction: column; padding: 20px; }
-.drivers-summary { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; padding: 10px 14px; background: #f0f2f5; border-radius: 8px; font-size: 12px; }
-.drivers-summary .ds-item { text-align: center; }
-.drivers-summary .ds-item .ds-val { font-size: 22px; font-weight: 700; color: #1a3a5c; }
-.drivers-summary .ds-item .ds-label { color: #888; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
-.hours-bar { position: relative; height: 18px; background: #e0e0e0; border-radius: 9px; overflow: hidden; min-width: 100px; font-size: 10px; }
-.hours-bar .hb-fill { position: absolute; top: 0; left: 0; height: 100%; border-radius: 9px; transition: width 0.3s; }
-.hours-bar .hb-text { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #333; text-shadow: 0 0 3px rgba(255,255,255,0.7); }
-.hb-green  { background: #66bb6a; }
-.hb-yellow { background: #ffa726; }
-.hb-red    { background: #ef5350; }
-.med-badge { display: inline-block; padding: 2px 7px; border-radius: 8px; font-size: 10px; font-weight: 700; }
-.med-valid { background: #e8f5e9; color: #2e7d32; }
-.med-expiring { background: #fff8e1; color: #e65100; }
-.med-expired { background: #ffebee; color: #c62828; }
-.med-unknown { background: #f5f5f5; color: #888; }
-.endorsement-badge { display: inline-block; padding: 1px 5px; border-radius: 6px; font-size: 9px; font-weight: 700; background: #e3f2fd; color: #1565c0; margin-right: 2px; }
-.driver-status-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
-.driver-status-dot.on-shift { background: #66bb6a; box-shadow: 0 0 4px #66bb6a; }
-.driver-status-dot.off-shift { background: #bbb; }
-.container { display: flex; height: calc(100vh - 64px); }
-.sidebar { width: 420px; min-width: 420px; background: white; padding: 20px; overflow-y: auto; border-right: 1px solid #ddd; display: flex; flex-direction: column; gap: 14px; }
-.section-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #888; margin-bottom: 4px; }
-select { width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; background: white; cursor: pointer; }
-select:focus { outline: none; border-color: #2c5f8a; box-shadow: 0 0 0 2px rgba(44,95,138,0.2); }
-.btn { width: 100%; padding: 12px; border: none; border-radius: 6px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
-.btn-primary { background: #2c5f8a; color: white; }
-.btn-primary:hover { background: #1a3a5c; }
-.btn-primary:disabled { background: #aaa; cursor: not-allowed; }
-.btn-secondary { background: #e8ecf0; color: #555; margin-top: 4px; }
-.btn-secondary:hover { background: #dde1e6; }
-.btn-export { background: #2e7d32; color: white; margin-top: 4px; }
-.btn-export:hover { background: #1b5e20; }
-.btn-export:disabled { background: #aaa; cursor: not-allowed; }
-.result-box { background: #f7f9fb; border: 1px solid #dde3ea; border-radius: 8px; padding: 16px; }
-.result-title { font-size: 12px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 10px; }
-.result-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #eee; }
-.result-row:last-child { border-bottom: none; }
-.result-label { font-size: 13px; color: #666; }
-.result-value { font-size: 14px; font-weight: 600; color: #1a3a5c; }
-.distance-highlight { font-size: 28px; font-weight: 800; color: #2c5f8a; text-align: center; padding: 10px 0; }
-.distance-sub { font-size: 13px; color: #888; text-align: center; }
-.info-card { background: #fff8e1; border: 1px solid #ffd54f; border-radius: 6px; padding: 10px 12px; font-size: 12px; color: #7a6b2a; line-height: 1.5; }
-#map { flex: 1; }
-.status-msg { text-align: center; font-size: 13px; color: #888; padding: 8px; }
-.status-msg.error { color: #c62828; background: #fde8e8; border-radius: 6px; padding: 10px; }
-.diesel-config { background: #f0f7ed; border: 1px solid #a5d6a7; border-radius: 6px; padding: 12px; }
-.diesel-config label { font-size: 12px; font-weight: 600; color: #555; display: block; margin-bottom: 4px; }
-.diesel-config input { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; margin-bottom: 8px; }
-.diesel-config input:focus { outline: none; border-color: #2e7d32; box-shadow: 0 0 0 2px rgba(46,125,50,0.2); }
-.diesel-config .row { display: flex; gap: 8px; }
-.diesel-config .row > div { flex: 1; }
-.diesel-status { font-size: 11px; color: #666; margin-top: 4px; }
-.diesel-status.ok { color: #2e7d32; }
-.diesel-status.err { color: #c62828; }
-.fuel-box { background: #e8f5e9; border: 1px solid #a5d6a7; border-radius: 8px; padding: 16px; margin-top: 8px; }
-.fuel-title { font-size: 12px; font-weight: 700; color: #2e7d32; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 10px; }
-.fuel-highlight { font-size: 24px; font-weight: 800; color: #2e7d32; text-align: center; padding: 6px 0; }
-.fuel-sub { font-size: 12px; color: #666; text-align: center; }
-.state-price-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
-.state-price-table th { background: #2e7d32; color: white; padding: 6px 8px; text-align: left; font-size: 11px; }
-.state-price-table td { padding: 5px 8px; border-bottom: 1px solid #ddd; }
-.state-price-table tr:last-child td { border-bottom: none; }
-.weather-box { background: #e3f2fd; border: 1px solid #90caf9; border-radius: 8px; padding: 16px; margin-top: 8px; }
-.weather-title { font-size: 12px; font-weight: 700; color: #1565c0; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 10px; }
-.weather-point { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #bbdefb; }
-.weather-point:last-child { border-bottom: none; }
-.weather-icon { width: 40px; height: 40px; border-radius: 4px; }
-.weather-info { flex: 1; }
-.weather-loc { font-size: 12px; font-weight: 600; color: #1565c0; }
-.weather-detail { font-size: 11px; color: #555; margin-top: 2px; }
-.weather-temp { font-size: 16px; font-weight: 700; color: #333; min-width: 50px; text-align: right; }
-.diesel-label { background: #2e7d32; color: white; font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 12px; white-space: nowrap; border: 2px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.3); }
-.diesel-popup-header { font-weight: 700; font-size: 14px; color: #1a3a5c; margin-bottom: 4px; }
-.diesel-popup-price { font-size: 20px; font-weight: 800; color: #2e7d32; }
-.diesel-popup-detail { font-size: 11px; color: #666; margin-top: 4px; }
-.truck-label { background: #1a3a5c; color: white; font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 10px; white-space: nowrap; border: 2px solid white; box-shadow: 0 2px 6px rgba(0,0,0,0.35); }
-.truck-label.moving  { background: #1565c0; }
-.truck-label.idle    { background: #e65100; }
-.truck-label.stopped { background: #b71c1c; }
-/* Trailer variant — dashed border, slightly muted */
-.truck-label.trailer { border-style: dashed; border-color: #ffd54f; opacity: 0.92; }
-/* Vehicle cluster bubble */
-.veh-cluster-wrap { background: none !important; border: none !important; }
-.veh-cluster { color: white; border-radius: 50%; text-align: center; font-weight: 700; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,0.35); border: 3px solid white; }
-/* Today tab styles */
-.today-datebar { display: flex; gap: 4px; align-items: center; padding: 8px 10px; background: #f0f2f5; border-radius: 8px; margin-bottom: 8px; }
-.today-datebar input[type="date"] { flex: 1; padding: 6px 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; }
-.today-arrow { width: 28px; height: 28px; border: 1px solid #ccc; background: white; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: 700; color: #555; }
-.today-arrow:hover { background: #2c5f8a; color: white; }
-.today-list { max-height: 280px; overflow-y: auto; border: 1px solid #dde3ea; border-radius: 6px; background: white; }
-.today-route-item, .today-vehicle-item { padding: 8px 10px; border-bottom: 1px solid #eee; cursor: pointer; font-size: 12px; transition: background 0.15s; }
-.today-route-item:hover, .today-vehicle-item:hover { background: #e3f2fd; }
-.today-route-item.selected, .today-vehicle-item.selected { background: #bbdefb; border-left: 3px solid #1565c0; }
-.today-route-item:last-child, .today-vehicle-item:last-child { border-bottom: none; }
-.today-item-time { font-weight: 700; color: #1a3a5c; font-size: 13px; }
-.today-item-route { color: #555; margin-top: 2px; }
-.today-item-meta { color: #888; font-size: 11px; margin-top: 2px; }
-.today-status-badge { display: inline-block; padding: 1px 6px; border-radius: 8px; font-size: 10px; font-weight: 600; margin-left: 4px; }
-.status-scheduled  { background: #e3f2fd; color: #1565c0; }
-.status-in-progress { background: #fff8e1; color: #e65100; }
-.status-delivered  { background: #e8f5e9; color: #2e7d32; }
-.status-cancelled  { background: #ffebee; color: #c62828; }
-.truck-toggle { background: #1a3a5c; color: white; border: none; border-radius: 6px; padding: 7px 14px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
-.truck-toggle:hover { background: #2c5f8a; }
-.truck-toggle.active { background: #1565c0; }
-.truck-status-bar { font-size: 11px; color: #555; padding: 4px 0; min-height: 16px; }
-.legend { display: flex; gap: 16px; align-items: center; font-size: 12px; padding: 8px 0; }
-.legend-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-right: 4px; vertical-align: middle; }
-.loc-details { font-size: 12px; color: #666; line-height: 1.6; padding: 8px 0; }
-.loc-details strong { color: #333; }
-.divider { border: none; border-top: 1px solid #eee; margin: 4px 0; }
-.progress-bar { width: 100%; height: 6px; background: #e0e0e0; border-radius: 3px; overflow: hidden; margin: 8px 0; }
-.progress-fill { height: 100%; background: #2c5f8a; border-radius: 3px; transition: width 0.3s; }
-.batch-results { max-height: 300px; overflow-y: auto; font-size: 12px; border: 1px solid #dde3ea; border-radius: 6px; margin-top: 8px; }
-.batch-results table { width: 100%; border-collapse: collapse; }
-.batch-results th { background: #1a3a5c; color: white; padding: 8px 6px; text-align: left; position: sticky; top: 0; font-size: 11px; }
-.batch-results td { padding: 6px; border-bottom: 1px solid #eee; }
-.batch-results tr:hover { background: #f0f4f8; }
-.tab-bar { display: flex; gap: 0; border-bottom: 2px solid #ddd; }
-.tab-btn { flex: 1; padding: 10px; border: none; background: #f0f2f5; cursor: pointer; font-size: 13px; font-weight: 600; color: #888; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.2s; }
-.tab-btn.active { background: white; color: #1a3a5c; border-bottom-color: #2c5f8a; }
-.tab-btn:hover { color: #1a3a5c; }
-.tab-content { display: none; }
-.tab-content.active { display: block; }
-.btn-schedule { background: #e65100; color: white; margin-top: 4px; }
-.btn-schedule:hover { background: #bf360c; }
-.schedule-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999; }
-.schedule-modal .modal-card { background: white; border-radius: 10px; padding: 24px; width: 420px; max-width: 90vw; box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
-.schedule-modal .modal-card h3 { margin-bottom: 16px; color: #1a3a5c; }
-.schedule-modal label { font-size: 12px; font-weight: 600; color: #555; display: block; margin-bottom: 4px; margin-top: 12px; }
-.schedule-modal input, .schedule-modal textarea { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; }
-.schedule-modal textarea { height: 60px; resize: vertical; }
-.schedule-modal .modal-actions { display: flex; gap: 8px; margin-top: 18px; }
-.schedule-modal .modal-actions .btn { flex: 1; }
-.schedule-tab-content { display: flex; flex-direction: column; gap: 10px; }
-.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 12px; }
-.calendar-grid .cal-header { font-weight: 700; color: #888; padding: 4px 0; font-size: 11px; }
-.calendar-day { padding: 6px 2px; border-radius: 4px; cursor: pointer; position: relative; min-height: 32px; display: flex; align-items: center; justify-content: center; }
-.calendar-day:hover { background: #e8ecf0; }
-.calendar-day.has-routes::after { content: ''; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); width: 6px; height: 6px; border-radius: 50%; background: #2c5f8a; }
-.calendar-day.today { font-weight: 700; color: #2c5f8a; border: 1px solid #2c5f8a; }
-.calendar-day.selected { background: #2c5f8a; color: white; }
-.calendar-day.selected::after { background: white; }
-.calendar-day.empty { cursor: default; }
-.calendar-day.empty:hover { background: transparent; }
-.schedule-badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
-.schedule-badge.scheduled { background: #e3f2fd; color: #1565c0; }
-.schedule-badge.completed { background: #e8f5e9; color: #2e7d32; }
-.schedule-badge.cancelled { background: #f5f5f5; color: #888; }
-/* Large calendar — dominates main pane when Schedule tab is active */
-.schedule-main-pane { flex: 1; background: #f0f2f5; padding: 12px; display: flex; flex-direction: column; overflow: hidden; }
-.schedule-main-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-.cal-nav { width: 32px; height: 32px; background: white; border: 1px solid #ccc; border-radius: 6px; cursor: pointer; font-size: 18px; font-weight: 700; color: #1a3a5c; }
-.cal-nav:hover { background: #2c5f8a; color: white; }
-.cal-month-label { font-weight: 700; color: #1a3a5c; font-size: 18px; min-width: 180px; text-align: center; }
-.cal-today-btn { padding: 6px 12px; background: #2c5f8a; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; }
-.cal-today-btn:hover { background: #1a3a5c; }
-.cal-legend { display: flex; gap: 4px; flex-wrap: wrap; }
-.cal-legend-item { font-size: 10px; }
-.calendar-grid-large { display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: minmax(110px, 1fr); gap: 2px; background: #ccc; border: 1px solid #ccc; flex: 1; overflow: auto; }
-.calendar-grid-large .cal-header-large { background: #1a3a5c; color: white; padding: 6px; text-align: center; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
-.cal-day-large { background: white; padding: 4px 6px; cursor: pointer; display: flex; flex-direction: column; overflow: hidden; min-height: 110px; }
-.cal-day-large.empty { background: #f7f9fb; cursor: default; }
-.cal-day-large:hover:not(.empty) { background: #e8ecf0; }
-.cal-day-large.today { background: #fff8e1; border: 2px solid #f9a825; }
-.cal-day-large.selected { background: #e3f2fd; box-shadow: inset 0 0 0 2px #1565c0; }
-.cal-day-num { font-weight: 700; color: #555; font-size: 13px; margin-bottom: 4px; }
-.cal-day-large.today .cal-day-num { color: #e65100; }
-.cal-day-items { flex: 1; overflow: hidden; display: flex; flex-direction: column; gap: 2px; }
-.cal-item { font-size: 10px; padding: 2px 5px; border-radius: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; border-left: 3px solid transparent; background: #f0f2f5; color: #333; transition: all 0.1s; }
-.cal-item:hover { background: #cfd8dc; }
-.cal-item.status-scheduled  { background: #e3f2fd; border-left-color: #1565c0; }
-.cal-item.status-in-progress { background: #fff8e1; border-left-color: #e65100; }
-.cal-item.status-delivered  { background: #e8f5e9; border-left-color: #2e7d32; }
-.cal-item.status-cancelled  { background: #ffebee; border-left-color: #c62828; text-decoration: line-through; opacity: 0.7; }
-.cal-more { font-size: 10px; color: #1565c0; font-weight: 600; cursor: pointer; padding: 2px 5px; }
-.cal-more:hover { text-decoration: underline; }
-/* Day-detail drawer — slides in from right when day is clicked */
-.day-drawer { position: fixed; top: 64px; right: -400px; width: 400px; max-width: 90vw; height: calc(100vh - 64px); background: white; box-shadow: -4px 0 16px rgba(0,0,0,0.15); z-index: 9998; transition: right 0.25s; padding: 16px; overflow-y: auto; }
-.day-drawer.open { right: 0; }
-.day-drawer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #eee; }
-.day-drawer-title { font-weight: 700; color: #1a3a5c; font-size: 16px; }
-.day-drawer-close { background: none; border: none; font-size: 24px; cursor: pointer; color: #888; }
-.day-drawer-close:hover { color: #1a3a5c; }
-.day-drawer-item { padding: 10px; border: 1px solid #dde3ea; border-radius: 6px; margin-bottom: 6px; cursor: pointer; }
-.day-drawer-item:hover { background: #e3f2fd; border-color: #1565c0; }
-.view-toggle { display: flex; gap: 0; border: 1px solid #ccc; border-radius: 6px; overflow: hidden; }
-.view-toggle button { padding: 6px 14px; border: none; background: #f0f2f5; cursor: pointer; font-size: 12px; font-weight: 600; color: #888; }
-.view-toggle button.active { background: #2c5f8a; color: white; }
-.schedule-list-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-.schedule-list-table th { background: #1a3a5c; color: white; padding: 8px 6px; text-align: left; font-size: 11px; }
-.schedule-list-table td { padding: 6px; border-bottom: 1px solid #eee; }
-.schedule-list-table tr:hover { background: #f0f4f8; }
-.schedule-actions-btn { background: none; border: 1px solid #ccc; border-radius: 4px; padding: 2px 8px; cursor: pointer; font-size: 11px; margin-right: 4px; }
-.schedule-actions-btn:hover { background: #e8ecf0; }
-.schedule-actions-btn.complete { color: #2e7d32; border-color: #a5d6a7; }
-.schedule-actions-btn.cancel { color: #c62828; border-color: #ef9a9a; }
-.schedule-actions-btn.delete { color: #888; border-color: #ccc; }
+/* ============================================================
+   Carter Lumber Logistics — "Dense Ops Console" (Option C)
+   IBM Plex Sans + Mono · green + navy · light · stroke icons.
+   Token names kept stable; palette re-pointed to the Option C system.
+   ============================================================ */
+:root{
+  /* Option C brand palette */
+  --cl-navy-900:#0c2840; --cl-navy-800:#103a5c; --cl-navy-700:#1b5081; --cl-navy-600:#2566a0;
+  --cl-green-700:#1f7a43; --cl-green-600:#2a9750; --cl-green-500:#34b061; --cl-green-50:#eef7f0;
+  --cl-amber-500:#e6960c; --cl-red-600:#d63b34; --cl-blue:#2f6fae;
+  --s-50:#f6f8fa; --s-100:#eef2f5; --s-200:#e2e8ee; --s-300:#cdd7df; --s-400:#9fadb9;
+  --s-500:#6f7e8b; --s-600:#506070; --s-700:#3a4856; --s-800:#27333f; --s-900:#15212c;
+  --line:#e6ebef; --bg-app:#eef1f4;
+  --map-land:#f1efe9; --map-water:#cfe1e6; --map-road:#ddd6ca;
+
+  /* Semantic aliases consumed by existing components */
+  --navy-900:#0c2840; --navy-800:#103a5c; --navy-700:#1b5081; --navy-600:#2566a0; --navy-500:#2566a0; --navy-400:#2f6fae;
+  --blue-600:#1b5081; --blue-500:#2566a0; --blue-400:#2f6fae; --blue-50:#e9f1f8;
+  --green-700:#1f7a43; --green-600:#2a9750; --green-500:#34b061; --green-400:#34b061; --green-50:#eef7f0;
+  --amber-700:#b9730a; --amber-600:#e6960c; --amber-500:#e6960c; --amber-400:#f0b552; --amber-50:#fdf3e0;
+  --red-700:#b22e28; --red-600:#d63b34; --red-500:#d63b34; --red-400:#e25b55; --red-50:#fbeceb;
+  --canvas:#eef1f4; --surface:#ffffff; --surface-2:#f6f8fa; --surface-3:#eef2f5;
+  --border:#e2e8ee; --border-2:#cdd7df; --hair:#e6ebef;
+  --ink:#15212c; --ink-2:#3a4856; --ink-3:#6f7e8b; --ink-4:#9fadb9; --ink-inv:#ffffff;
+
+  --font-ui:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'IBM Plex Mono','SFMono-Regular',ui-monospace,monospace;
+  --font-display:'IBM Plex Sans',system-ui,sans-serif;
+  --r-sm:5px; --r-md:6px; --r-lg:8px; --r-pill:999px;
+  --sh-1:0 1px 2px rgba(12,40,64,.07);
+  --sh-2:0 1px 6px rgba(12,40,64,.12);
+  --sh-3:0 8px 26px rgba(12,40,64,.18);
+  --sh-pop:0 22px 56px rgba(12,40,64,.30);
+  --focus:0 0 0 3px rgba(37,102,160,.25);
+  --focus-green:0 0 0 3px rgba(42,151,80,.22);
+  /* status */
+  --st-move:#2a9750; --st-idle:#e6960c; --st-off:#d63b34;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  font-family:var(--font-ui); color:var(--s-800); background:var(--bg-app);
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  font-size:14px; line-height:1.45;
+  display:flex; flex-direction:column; height:100vh; overflow:hidden;
+}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums;}
+::selection{background:rgba(42,151,80,.20);}
+svg{flex:none;}
+/* slim scrollbars */
+.sidebar,.today-list,.settings-tab-content,.day-drawer,.batch-results,
+.veh-body,.calendar-grid-large,.modal-card{scrollbar-width:thin;scrollbar-color:var(--s-300) transparent;}
+.sidebar::-webkit-scrollbar,.today-list::-webkit-scrollbar,.settings-tab-content::-webkit-scrollbar,
+.day-drawer::-webkit-scrollbar,.veh-body::-webkit-scrollbar,.batch-results::-webkit-scrollbar{width:8px;height:8px;}
+.sidebar::-webkit-scrollbar-thumb,.today-list::-webkit-scrollbar-thumb,.settings-tab-content::-webkit-scrollbar-thumb,
+.day-drawer::-webkit-scrollbar-thumb,.veh-body::-webkit-scrollbar-thumb{background:var(--s-300);border-radius:99px;border:2px solid transparent;background-clip:content-box;}
+
+/* ============================================================ OPS BAR */
+.ops-bar{height:46px;flex:none;background:var(--cl-navy-900);display:flex;align-items:center;gap:13px;padding:0 16px;color:#fff;z-index:40;}
+.ops-logo{width:28px;height:28px;border-radius:6px;background:var(--cl-green-600);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;letter-spacing:.02em;color:#fff;}
+.ops-title{font-family:var(--font-mono);font-size:13px;font-weight:600;letter-spacing:.08em;white-space:nowrap;}
+.ops-chip{font-family:var(--font-mono);font-size:10.5px;font-weight:500;letter-spacing:.06em;padding:3px 9px;border-radius:5px;background:rgba(255,255,255,.10);color:rgba(255,255,255,.80);display:flex;align-items:center;gap:6px;white-space:nowrap;}
+.ops-live{width:7px;height:7px;border-radius:999px;background:#34d27a;box-shadow:0 0 0 3px rgba(52,210,122,.22);}
+.ops-right{margin-left:auto;display:flex;align-items:center;gap:9px;}
+.ops-ic{width:30px;height:30px;border-radius:6px;background:rgba(255,255,255,.10);display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;border:none;transition:background .15s;}
+.ops-ic:hover{background:rgba(255,255,255,.20);}
+
+/* ============================================================ KPI STRIP */
+.kpi-strip{flex:none;background:#fff;border-bottom:1px solid var(--s-300);display:grid;grid-template-columns:repeat(7,1fr);}
+.kpi{padding:11px 16px;border-right:1px solid var(--line);}
+.kpi:last-child{border-right:none;}
+.kpi-lbl{font-family:var(--font-mono);font-size:9.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--s-500);}
+.kpi-val{font-family:var(--font-mono);font-size:25px;font-weight:600;color:var(--s-900);line-height:1.1;margin-top:3px;font-variant-numeric:tabular-nums;}
+.kpi-val .u{font-size:12px;color:var(--s-400);}
+.kpi-bar{height:4px;border-radius:2px;background:var(--s-200);margin-top:8px;overflow:hidden;}
+.kpi-bar i{display:block;height:100%;border-radius:2px;transition:width .4s;}
+
+/* ============================================================ BODY 3-COL */
+.container{flex:1;display:grid;grid-template-columns:340px 1fr 396px;min-height:0;position:relative;}
+.sidebar{background:#fff;border-right:1px solid var(--s-300);display:flex;flex-direction:column;min-height:0;overflow-y:auto;}
+.map-col{position:relative;min-width:0;background:var(--map-land);}
+#map{position:absolute;inset:0;width:100%;height:100%;}
+
+/* segmented tabs */
+.tab-bar{display:grid;grid-template-columns:repeat(4,1fr);padding:10px 12px;border-bottom:1px solid var(--line);flex:none;}
+.tab-btn{text-align:center;padding:7px 0;font-family:var(--font-ui);font-size:11.5px;font-weight:600;color:var(--s-500);border:1px solid var(--s-200);border-right:none;background:#fff;cursor:pointer;transition:all .14s;}
+.tab-btn:first-child{border-radius:6px 0 0 6px;}
+.tab-btn:last-child{border-radius:0 6px 6px 0;border-right:1px solid var(--s-200);}
+.tab-btn.active{background:var(--cl-navy-800);color:#fff;border-color:var(--cl-navy-800);}
+.tab-btn:hover:not(.active){background:var(--s-50);color:var(--cl-navy-800);}
+.tab-content{display:none;flex-direction:column;}
+.tab-content.active{display:flex;animation:fade .2s ease;}
+@keyframes fade{from{opacity:0;}to{opacity:1;}}
+
+/* panel header (mono uppercase, s-50 bg) */
+.panelhd{padding:10px 14px;border-bottom:1px solid var(--line);font-family:var(--font-mono);font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--s-600);display:flex;align-items:center;gap:8px;background:var(--s-50);}
+.panelhd svg{color:var(--s-500);}
+.section-label{font-family:var(--font-mono);font-size:9.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--s-500);margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+.blk{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:11px;}
+
+/* ============================================================ INPUTS / BUTTONS */
+select,input[type="text"],input[type="number"],input[type="search"],input[type="date"],textarea{font-family:var(--font-ui);}
+select{width:100%;padding:9px 11px;border:1px solid var(--s-300);border-radius:var(--r-md);font-size:13px;background:#fff;color:var(--s-900);cursor:pointer;transition:border-color .15s,box-shadow .15s;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%236f7e8b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M1 1.5L6 6.5L11 1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:30px;}
+select:focus{outline:none;border-color:var(--cl-navy-600);box-shadow:var(--focus);}
+.btn{width:100%;padding:10px 12px;border:none;border-radius:var(--r-md);font-family:var(--font-ui);font-size:13px;font-weight:600;letter-spacing:.01em;cursor:pointer;transition:filter .14s,background .14s;display:inline-flex;align-items:center;justify-content:center;gap:7px;}
+.btn-primary{background:var(--cl-navy-800);color:#fff;}
+.btn-primary:hover:not(:disabled){background:var(--cl-navy-700);}
+.btn-primary:disabled{background:var(--s-300);color:#fff;cursor:not-allowed;}
+.btn-secondary{background:#fff;color:var(--s-700);border:1px solid var(--s-300);}
+.btn-secondary:hover{background:var(--s-50);}
+.btn-export{background:var(--cl-green-600);color:#fff;}
+.btn-export:hover:not(:disabled){background:var(--cl-green-700);}
+.btn-export:disabled{background:var(--s-300);cursor:not-allowed;}
+.btn-schedule{background:var(--cl-amber-500);color:#fff;}
+.btn-schedule:hover{filter:brightness(1.05);}
+
+/* mono "field" inputs (diesel, date) */
+.c-input{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--s-300);border-radius:var(--r-md);padding:8px 10px;font-family:var(--font-mono);font-size:14px;font-weight:600;color:var(--s-900);background:#fff;}
+.c-input .un{font-size:10px;color:var(--s-400);font-weight:500;}
+.diesel-config{display:flex;flex-direction:column;gap:11px;}
+.diesel-config .row{display:flex;gap:10px;}
+.diesel-config .row>div{flex:1;}
+.diesel-config label{display:block;font-family:var(--font-mono);font-size:9.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--s-500);margin-bottom:5px;}
+.diesel-config input{width:100%;padding:8px 10px;border:1px solid var(--s-300);border-radius:var(--r-md);font-family:var(--font-mono);font-size:14px;font-weight:600;color:var(--s-900);}
+.diesel-config input:focus{outline:none;border-color:var(--cl-green-600);box-shadow:var(--focus-green);}
+.diesel-status{font-size:10.5px;color:var(--s-500);}
+.diesel-status.ok{color:var(--cl-green-700);} .diesel-status.err{color:var(--cl-red-600);}
+.c-daterow{display:flex;gap:6px;}
+.c-nav{width:34px;border:1px solid var(--s-300);border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;color:var(--s-600);background:#fff;cursor:pointer;}
+.c-nav:hover{background:var(--s-50);color:var(--cl-navy-800);}
+
+/* ============================================================ CARDS (result/fuel/weather/leg/trip/hos) */
+.result-box{background:#fff;border:1px solid var(--s-200);border-radius:var(--r-lg);padding:14px;}
+.result-title{font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--s-500);margin-bottom:10px;}
+.result-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);}
+.result-row:last-child{border-bottom:none;}
+.result-label{font-size:12px;color:var(--s-500);}
+.result-value{font-size:13px;font-weight:600;color:var(--s-800);font-variant-numeric:tabular-nums;}
+.distance-highlight{font-family:var(--font-mono);font-size:30px;font-weight:600;color:var(--cl-navy-700);text-align:center;padding:6px 0 2px;letter-spacing:-.5px;font-variant-numeric:tabular-nums;}
+.distance-sub{font-family:var(--font-mono);font-size:12px;color:var(--s-400);text-align:center;}
+.fuel-box{background:var(--cl-green-50);border:1px solid #c4e3cd;border-left:3px solid var(--cl-green-600);border-radius:var(--r-lg);padding:14px;}
+.fuel-title{font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--cl-green-700);margin-bottom:8px;}
+.fuel-highlight{font-family:var(--font-mono);font-size:25px;font-weight:600;color:var(--cl-green-700);text-align:center;padding:3px 0;font-variant-numeric:tabular-nums;}
+.fuel-sub{font-size:11px;color:var(--s-500);text-align:center;}
+.state-price-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:11.5px;}
+.state-price-table th{background:var(--cl-green-700);color:#fff;padding:6px 8px;text-align:left;font-family:var(--font-mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.05em;}
+.state-price-table td{padding:5px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;}
+.state-price-table tr:last-child td{border-bottom:none;}
+.weather-box{background:#eef4f9;border:1px solid #cfe0ee;border-left:3px solid var(--cl-blue);border-radius:var(--r-lg);padding:14px;}
+.weather-title{font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--cl-navy-700);margin-bottom:8px;}
+.weather-point{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(27,80,129,.12);}
+.weather-point:last-child{border-bottom:none;}
+.weather-icon{width:38px;height:38px;border-radius:6px;}
+.weather-info{flex:1;}
+.weather-loc{font-size:12px;font-weight:600;color:var(--cl-navy-700);}
+.weather-detail{font-size:11px;color:var(--s-500);margin-top:2px;}
+.weather-temp{font-family:var(--font-mono);font-size:16px;font-weight:600;color:var(--s-800);min-width:50px;text-align:right;font-variant-numeric:tabular-nums;}
+.info-card{background:var(--s-50);border:1px solid var(--s-200);border-radius:var(--r-md);padding:10px 12px;font-size:11px;color:var(--s-600);line-height:1.55;}
+.status-msg{text-align:center;font-size:12px;color:var(--s-500);padding:7px;}
+.status-msg.error{color:var(--cl-red-600);background:var(--red-50);border:1px solid #f0cdcb;border-radius:var(--r-md);padding:9px;}
+.loc-details{font-size:11.5px;color:var(--s-600);line-height:1.55;padding:9px 11px;background:var(--s-50);border:1px solid var(--line);border-radius:var(--r-sm);}
+.loc-details strong{color:var(--s-900);}
+.divider{border:none;border-top:1px solid var(--line);margin:4px 0;}
+.progress-bar{width:100%;height:5px;background:var(--s-200);border-radius:99px;overflow:hidden;margin:8px 0;}
+.progress-fill{height:100%;background:var(--cl-navy-600);border-radius:99px;transition:width .3s;}
+
+/* truck route bits */
+.tr-step-num{display:inline-flex;width:17px;height:17px;border-radius:999px;background:var(--cl-navy-700);color:#fff;font-size:10px;font-weight:700;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;}
+.route-mode-toggle{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--s-300);border-radius:var(--r-md);overflow:hidden;}
+.route-mode-toggle button{padding:8px 6px;border:none;background:#fff;cursor:pointer;font-family:var(--font-ui);font-size:11.5px;font-weight:600;color:var(--s-500);display:flex;align-items:center;justify-content:center;gap:6px;transition:all .14s;}
+.route-mode-toggle button.active{background:var(--cl-navy-800);color:#fff;}
+.leg-card{border-radius:var(--r-lg);padding:13px;border:1px solid var(--s-200);background:#fff;}
+.leg-card.leg1{border-left:3px solid var(--cl-amber-500);}
+.leg-card.leg2{border-left:3px solid var(--cl-blue);}
+.leg-tag{display:inline-block;font-family:var(--font-mono);font-size:9.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:5px;margin-bottom:8px;}
+.leg-card.leg1 .leg-tag{background:var(--amber-50);color:var(--amber-700);}
+.leg-card.leg2 .leg-tag{background:var(--blue-50);color:var(--cl-navy-700);}
+.leg-miles{font-family:var(--font-mono);font-size:21px;font-weight:600;color:var(--s-900);font-variant-numeric:tabular-nums;}
+.trip-total{background:var(--cl-navy-800);color:#fff;border-radius:var(--r-lg);padding:14px;text-align:center;}
+.trip-total .tt-label{font-family:var(--font-mono);font-size:9.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;opacity:.75;}
+.trip-total .tt-val{font-family:var(--font-mono);font-size:28px;font-weight:600;letter-spacing:-.5px;font-variant-numeric:tabular-nums;}
+.hos-totals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;}
+.hos-tot{background:var(--s-50);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px;text-align:center;}
+.hos-tot .htv{font-family:var(--font-mono);font-size:16px;font-weight:600;color:var(--s-900);font-variant-numeric:tabular-nums;}
+.hos-tot .htl{font-family:var(--font-mono);font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--s-500);margin-top:2px;}
+.hos-seg{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);}
+.hos-seg:last-child{border-bottom:none;}
+.hos-seg-ic{width:26px;height:26px;border-radius:6px;flex:none;display:grid;place-items:center;font-size:13px;}
+.hos-seg.drive .hos-seg-ic{background:var(--blue-50);} .hos-seg.break .hos-seg-ic{background:var(--amber-50);} .hos-seg.rest .hos-seg-ic{background:#efe9f7;}
+.hos-seg-body{flex:1;font-size:12px;}
+.hos-seg-body .hsb-top{font-weight:600;color:var(--s-900);text-transform:capitalize;}
+.hos-seg-body .hsb-sub{color:var(--s-500);font-size:11px;font-family:var(--font-mono);font-variant-numeric:tabular-nums;}
+.hos-violation{background:var(--amber-50);border:1px solid #efd6a4;color:var(--amber-700);border-radius:var(--r-sm);padding:8px 10px;font-size:11px;margin:4px 0;display:flex;gap:7px;align-items:center;}
+.hos-eta{background:var(--cl-navy-800);color:#fff;border-radius:var(--r-sm);padding:9px 11px;text-align:center;margin:8px 0;}
+.hos-eta .he-val{font-family:var(--font-mono);font-size:14px;font-weight:600;}
+.hos-footnote{font-family:var(--font-mono);font-size:9.5px;color:var(--s-400);line-height:1.5;margin-top:8px;}
+
+/* empty state */
+.c-empty{margin:12px 14px;border:1px dashed var(--s-300);border-radius:var(--r-md);padding:16px;text-align:center;color:var(--s-400);font-size:12px;}
+
+/* ============================================================ STATUS BADGES */
+.today-status-badge,.schedule-badge{display:inline-block;padding:2px 8px;border-radius:5px;font-family:var(--font-mono);font-size:9.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-left:4px;}
+.status-scheduled{background:var(--blue-50);color:var(--cl-navy-700);}
+.status-in-progress{background:var(--amber-50);color:var(--amber-700);}
+.status-delivered{background:var(--cl-green-50);color:var(--cl-green-700);}
+.status-cancelled{background:var(--red-50);color:var(--cl-red-600);}
+.schedule-badge{margin-left:0;}
+.schedule-badge.scheduled{background:var(--blue-50);color:var(--cl-navy-700);}
+.schedule-badge.completed{background:var(--cl-green-50);color:var(--cl-green-700);}
+.schedule-badge.cancelled{background:var(--s-100);color:var(--s-500);}
+
+/* ============================================================ TODAY ROUTES LIST (left rail) */
+.today-datebar{display:flex;gap:6px;align-items:center;}
+.today-datebar input[type="date"]{flex:1;padding:8px 10px;border:1px solid var(--s-300);border-radius:var(--r-md);font-family:var(--font-mono);font-size:13px;background:#fff;}
+.today-arrow{width:32px;height:32px;border:1px solid var(--s-300);background:#fff;border-radius:var(--r-md);cursor:pointer;font-size:15px;font-weight:700;color:var(--s-600);transition:all .14s;}
+.today-arrow:hover{background:var(--cl-navy-800);color:#fff;border-color:var(--cl-navy-800);}
+.today-list{border:1px solid var(--line);border-radius:var(--r-md);background:#fff;overflow-y:auto;}
+.today-route-item{padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:12px;transition:background .14s;}
+.today-route-item:hover{background:var(--s-50);}
+.today-route-item.selected{background:var(--blue-50);border-left:3px solid var(--cl-navy-600);}
+.today-route-item:last-child{border-bottom:none;}
+.today-item-time{font-family:var(--font-mono);font-weight:600;color:var(--cl-navy-700);font-size:12.5px;}
+.today-item-route{color:var(--s-700);margin-top:3px;}
+.today-item-meta{color:var(--s-500);font-size:11px;margin-top:3px;}
+
+/* ============================================================ VEHICLE TELEMETRY RAIL (right) */
+.veh-rail{background:#fff;border-left:1px solid var(--s-300);display:flex;flex-direction:column;min-height:0;overflow:hidden;}
+.veh-rail .panelhd{justify-content:flex-start;}
+.veh-filter{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--s-400);text-transform:none;letter-spacing:0;font-family:var(--font-ui);font-size:11px;font-weight:500;}
+.veh-filter input{border:none;outline:none;font-size:11px;font-family:var(--font-ui);width:80px;color:var(--s-700);background:transparent;}
+.veh-thead,.veh-row{display:grid;grid-template-columns:minmax(0,1.45fr) .85fr minmax(0,1.15fr) .55fr .6fr;align-items:center;}
+.veh-thead{padding:9px 14px;border-bottom:1px solid var(--s-300);background:var(--s-50);font-family:var(--font-mono);font-size:9.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--s-500);}
+.veh-thead .r{text-align:right;}
+.veh-body{flex:1;overflow-y:auto;min-height:0;}
+.veh-row{padding:9px 14px;border-bottom:1px solid var(--s-100);font-size:12px;cursor:pointer;transition:background .12s;}
+.veh-row:nth-child(even){background:#fafbfc;}
+.veh-row:hover{background:var(--blue-50);}
+.veh-row.selected{background:#dde9f4;box-shadow:inset 3px 0 0 var(--cl-navy-600);}
+.veh-id{font-family:var(--font-mono);font-weight:600;color:var(--s-900);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.veh-stat{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;}
+.veh-sd{width:7px;height:7px;border-radius:999px;flex:none;}
+.veh-loc{color:var(--s-600);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.veh-num{font-family:var(--font-mono);font-weight:600;color:var(--s-700);text-align:right;font-variant-numeric:tabular-nums;}
+.veh-empty{padding:18px;text-align:center;color:var(--s-400);font-size:12px;}
+
+/* ============================================================ MAP overlays */
+.map-tags{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;z-index:600;pointer-events:none;}
+.map-tag{background:rgba(255,255,255,.94);border:1px solid var(--s-200);border-radius:var(--r-md);padding:6px 10px;font-family:var(--font-mono);font-size:10.5px;font-weight:600;letter-spacing:.05em;color:var(--s-700);display:flex;align-items:center;gap:7px;box-shadow:var(--sh-1);pointer-events:auto;cursor:default;}
+.map-tag.btn-tag{cursor:pointer;transition:background .14s;}
+.map-tag.btn-tag:hover{background:#fff;border-color:var(--s-300);}
+.map-tag.on{background:var(--cl-navy-800);color:#fff;border-color:var(--cl-navy-800);}
+.map-tag.on svg{color:#fff;}
+.map-tag svg{color:var(--s-500);}
+.map-controls{position:absolute;left:10px;bottom:10px;z-index:600;display:flex;flex-direction:column;gap:8px;align-items:flex-start;}
+.truck-status-bar{font-family:var(--font-mono);font-size:10px;color:var(--s-600);background:rgba(255,255,255,.92);border:1px solid var(--s-200);border-radius:var(--r-sm);padding:3px 8px;box-shadow:var(--sh-1);}
+.truck-status-bar:empty{display:none;}
+/* Leaflet zoom restyle to match Option C */
+.leaflet-control-zoom{border:1px solid var(--s-200)!important;border-radius:var(--r-md)!important;box-shadow:var(--sh-2)!important;overflow:hidden;}
+.leaflet-control-zoom a{width:32px!important;height:32px!important;line-height:32px!important;color:var(--s-700)!important;background:#fff!important;border-bottom:1px solid var(--line)!important;font-size:18px!important;font-weight:400!important;}
+.leaflet-control-zoom a:hover{background:var(--s-50)!important;}
+.leaflet-bar{border:none!important;}
+
+/* map marker labels */
+.diesel-label{background:var(--cl-green-700);color:#fff;font-family:var(--font-mono);font-size:11px;font-weight:600;padding:3px 8px;border-radius:5px;white-space:nowrap;border:2px solid #fff;box-shadow:0 2px 6px rgba(12,40,64,.3);}
+.diesel-popup-header{font-weight:700;font-size:13px;color:var(--cl-navy-800);margin-bottom:4px;}
+.diesel-popup-price{font-family:var(--font-mono);font-size:19px;font-weight:600;color:var(--cl-green-700);}
+.diesel-popup-detail{font-size:11px;color:var(--s-500);margin-top:4px;}
+.truck-label{background:var(--cl-navy-800);color:#fff;font-family:var(--font-mono);font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap;border:2px solid #fff;box-shadow:0 2px 6px rgba(12,40,64,.35);}
+.truck-label.moving{background:var(--st-move);} .truck-label.idle{background:var(--st-idle);} .truck-label.stopped{background:var(--st-off);}
+.truck-label.trailer{border-style:dashed;border-color:#ffe2a6;opacity:.92;}
+.veh-cluster-wrap{background:none!important;border:none!important;}
+.veh-cluster{color:#fff;border-radius:999px;text-align:center;font-family:var(--font-mono);font-weight:600;font-size:12px;box-shadow:0 2px 6px rgba(12,40,64,.4);border:2px solid #fff;font-variant-numeric:tabular-nums;}
+
+/* ============================================================ FOOTER */
+.ops-foot{height:38px;flex:none;background:var(--cl-navy-900);display:flex;align-items:center;gap:20px;padding:0 16px;color:rgba(255,255,255,.8);font-size:11.5px;z-index:40;}
+.foot-seg{display:flex;align-items:center;gap:7px;}
+.foot-sd{width:8px;height:8px;border-radius:999px;flex:none;}
+.foot-n{font-family:var(--font-mono);font-weight:600;color:#fff;font-variant-numeric:tabular-nums;}
+.foot-right{margin-left:auto;display:flex;align-items:center;gap:7px;color:rgba(255,255,255,.55);font-family:var(--font-mono);font-size:10.5px;}
+
+/* ============================================================ SCHEDULE CALENDAR (center map-col overlay) */
+.schedule-main-pane{position:absolute;inset:0;background:var(--bg-app);padding:14px;display:flex;flex-direction:column;overflow:hidden;z-index:500;}
+.schedule-main-header{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+.cal-nav{width:34px;height:34px;background:#fff;border:1px solid var(--s-300);border-radius:var(--r-md);cursor:pointer;font-size:17px;font-weight:700;color:var(--cl-navy-800);}
+.cal-nav:hover{background:var(--cl-navy-800);color:#fff;border-color:var(--cl-navy-800);}
+.cal-month-label{font-family:var(--font-mono);font-weight:600;color:var(--cl-navy-800);font-size:18px;min-width:180px;text-align:center;letter-spacing:.02em;}
+.cal-today-btn{padding:7px 13px;background:var(--cl-navy-800);color:#fff;border:none;border-radius:var(--r-md);cursor:pointer;font-size:12px;font-weight:600;}
+.cal-today-btn:hover{background:var(--cl-navy-700);}
+.cal-legend{display:flex;gap:5px;flex-wrap:wrap;}
+.cal-legend-item{font-size:10px;}
+.calendar-grid-large{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:minmax(96px,1fr);gap:1px;background:var(--s-200);border:1px solid var(--s-200);border-radius:var(--r-md);flex:1;overflow:auto;}
+.calendar-grid-large .cal-header-large{background:var(--cl-navy-800);color:#fff;padding:7px;text-align:center;font-family:var(--font-mono);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;position:sticky;top:0;z-index:2;}
+.cal-day-large{background:#fff;padding:5px 6px;cursor:pointer;display:flex;flex-direction:column;overflow:hidden;min-height:96px;}
+.cal-day-large.empty{background:var(--s-50);cursor:default;}
+.cal-day-large:hover:not(.empty){background:var(--s-50);}
+.cal-day-large.today{background:var(--amber-50);box-shadow:inset 0 0 0 2px var(--cl-amber-500);}
+.cal-day-large.selected{background:var(--blue-50);box-shadow:inset 0 0 0 2px var(--cl-navy-600);}
+.cal-day-num{font-family:var(--font-mono);font-weight:600;color:var(--s-600);font-size:12px;margin-bottom:4px;font-variant-numeric:tabular-nums;}
+.cal-day-large.today .cal-day-num{color:var(--cl-amber-500);}
+.cal-day-items{flex:1;overflow:hidden;display:flex;flex-direction:column;gap:2px;}
+.cal-item{font-size:10px;padding:2px 6px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;border-left:3px solid transparent;background:var(--s-100);color:var(--s-800);}
+.cal-item.status-scheduled{background:var(--blue-50);border-left-color:var(--cl-navy-600);}
+.cal-item.status-in-progress{background:var(--amber-50);border-left-color:var(--cl-amber-500);}
+.cal-item.status-delivered{background:var(--cl-green-50);border-left-color:var(--cl-green-600);}
+.cal-item.status-cancelled{background:var(--red-50);border-left-color:var(--cl-red-600);text-decoration:line-through;opacity:.7;}
+.cal-more{font-size:10px;color:var(--cl-navy-600);font-weight:600;cursor:pointer;padding:2px 6px;}
+.cal-more:hover{text-decoration:underline;}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:12px;}
+
+/* day drawer */
+.day-drawer{position:fixed;top:46px;right:-440px;width:440px;max-width:92vw;height:calc(100vh - 46px);background:#fff;box-shadow:-8px 0 30px rgba(12,40,64,.18);z-index:9998;transition:right .25s cubic-bezier(.2,.7,.3,1);padding:18px;overflow-y:auto;}
+.day-drawer.open{right:0;}
+.day-drawer-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--s-200);}
+.day-drawer-title{font-family:var(--font-mono);font-weight:600;color:var(--cl-navy-800);font-size:15px;}
+.day-drawer-close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--s-400);line-height:1;}
+.day-drawer-close:hover{color:var(--cl-navy-800);}
+.day-drawer-item{padding:11px;border:1px solid var(--s-200);border-radius:var(--r-md);margin-bottom:7px;cursor:pointer;transition:all .14s;}
+.day-drawer-item:hover{background:var(--blue-50);border-color:var(--cl-navy-400);}
+.view-toggle{display:flex;border:1px solid var(--s-300);border-radius:var(--r-md);overflow:hidden;}
+.view-toggle button{padding:7px 14px;border:none;background:#fff;cursor:pointer;font-size:12px;font-weight:600;color:var(--s-500);}
+.view-toggle button.active{background:var(--cl-navy-800);color:#fff;}
+.schedule-list-table{width:100%;border-collapse:collapse;font-size:12px;}
+.schedule-list-table th{background:var(--cl-navy-800);color:#fff;padding:8px 6px;text-align:left;font-size:11px;}
+.schedule-list-table td{padding:7px 6px;border-bottom:1px solid var(--line);}
+.schedule-list-table tr:hover{background:var(--s-50);}
+.schedule-actions-btn{background:#fff;border:1px solid var(--s-300);border-radius:var(--r-sm);padding:3px 9px;cursor:pointer;font-size:11px;margin-right:4px;}
+.schedule-actions-btn:hover{background:var(--s-50);}
+.schedule-actions-btn.complete{color:var(--cl-green-700);border-color:#a9d6ac;}
+.schedule-actions-btn.cancel{color:var(--cl-red-600);border-color:#eaa9a9;}
+.schedule-actions-btn.delete{color:var(--s-500);border-color:var(--s-300);}
+
+/* ============================================================ MODALS */
+.schedule-modal{position:fixed;inset:0;background:rgba(12,40,64,.5);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:9999;animation:fade .16s ease;}
+.schedule-modal .modal-card{background:#fff;border-radius:var(--r-lg);padding:22px;width:430px;max-width:92vw;box-shadow:var(--sh-pop);border:1px solid var(--s-200);}
+.schedule-modal .modal-card h3{margin-bottom:14px;color:var(--cl-navy-800);font-family:var(--font-mono);font-size:16px;font-weight:600;letter-spacing:.02em;}
+.schedule-modal label{font-family:var(--font-mono);font-size:9.5px;font-weight:600;color:var(--s-500);display:block;margin-bottom:5px;margin-top:12px;text-transform:uppercase;letter-spacing:.06em;}
+.schedule-modal input,.schedule-modal textarea{width:100%;padding:9px 11px;border:1px solid var(--s-300);border-radius:var(--r-md);font-size:13px;font-family:var(--font-ui);}
+.schedule-modal input:focus,.schedule-modal textarea:focus{outline:none;border-color:var(--cl-navy-600);box-shadow:var(--focus);}
+.schedule-modal textarea{height:60px;resize:vertical;}
+.schedule-modal .modal-actions{display:flex;gap:8px;margin-top:18px;}
+.schedule-modal .modal-actions .btn{flex:1;}
+.schedule-modal.settings-modal .modal-card,.schedule-modal.drivers-modal .modal-card{width:1240px;max-width:96vw;max-height:90vh;display:flex;flex-direction:column;padding:20px;}
+.settings-modal .tab-bar{margin:12px 0 0 0;border-bottom:none;padding:0;display:flex;}
+.settings-modal .tab-bar .tab-btn{flex:1;}
+.settings-tab-content{display:none;padding:14px 0;overflow-y:auto;flex:1;min-height:300px;}
+.settings-tab-content.active{display:block;}
+.settings-toolbar{display:flex;gap:8px;margin-bottom:12px;align-items:center;flex-wrap:wrap;}
+.settings-toolbar input[type="search"]{flex:1;min-width:160px;padding:9px 11px;border:1px solid var(--s-300);border-radius:var(--r-md);font-size:13px;}
+.settings-toolbar input[type="search"]:focus{outline:none;border-color:var(--cl-navy-600);box-shadow:var(--focus);}
+.settings-toolbar .btn-add{background:var(--cl-green-600);color:#fff;padding:9px 15px;border:none;border-radius:var(--r-md);cursor:pointer;font-weight:600;font-size:13px;}
+.settings-toolbar .btn-add:hover{background:var(--cl-green-700);}
+.settings-table{width:100%;border-collapse:collapse;font-size:13px;}
+.settings-table th{background:var(--s-50);padding:9px 8px;text-align:left;font-family:var(--font-mono);font-weight:600;color:var(--s-600);border-bottom:2px solid var(--s-200);position:sticky;top:0;font-size:10px;text-transform:uppercase;letter-spacing:.05em;z-index:2;}
+.settings-table td{padding:7px 8px;border-bottom:1px solid var(--line);}
+.settings-table tr:hover{background:var(--s-50);}
+.settings-table th,.settings-table td{white-space:nowrap;}
+.settings-table td:nth-child(4){white-space:normal;}
+.settings-table .actions{display:flex;gap:5px;}
+.settings-table .btn-sm{padding:5px 9px;font-size:11px;border:none;border-radius:var(--r-sm);cursor:pointer;font-weight:600;}
+.btn-edit{background:var(--blue-50);color:var(--cl-navy-700);} .btn-edit:hover{background:#d6e4f1;}
+.btn-delete{background:var(--red-50);color:var(--cl-red-600);} .btn-delete:hover{background:#f6d6d4;}
+.settings-form{background:var(--s-50);border:1px solid var(--s-200);border-radius:var(--r-md);padding:16px;margin-bottom:12px;}
+.settings-form h4{margin-bottom:12px;color:var(--cl-navy-800);font-size:14px;}
+.settings-form .form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px;}
+.settings-form label{display:block;font-family:var(--font-mono);font-size:9.5px;font-weight:600;color:var(--s-500);margin-bottom:3px;text-transform:uppercase;letter-spacing:.05em;}
+.settings-form input[type="text"],.settings-form input[type="number"]{width:100%;padding:9px 10px;border:1px solid var(--s-300);border-radius:var(--r-md);font-size:13px;}
+.settings-form input:focus{outline:none;border-color:var(--cl-navy-600);box-shadow:var(--focus);}
+.settings-form .form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;}
+.settings-form .form-actions .btn{width:auto;padding:9px 18px;font-size:13px;}
+.activity-row{display:grid;grid-template-columns:120px 130px 100px 80px 80px 1fr;gap:10px;padding:9px 10px;border-bottom:1px solid var(--line);font-size:12px;align-items:center;}
+.activity-row:hover{background:var(--s-50);}
+.activity-row.activity-header{background:var(--s-50);font-family:var(--font-mono);font-weight:600;color:var(--s-600);text-transform:uppercase;font-size:10px;letter-spacing:.05em;}
+.activity-badge{display:inline-block;padding:3px 9px;border-radius:5px;font-family:var(--font-mono);font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;}
+.badge-create{background:var(--cl-green-50);color:var(--cl-green-700);}
+.badge-update{background:var(--blue-50);color:var(--cl-navy-700);}
+.badge-delete{background:var(--red-50);color:var(--cl-red-600);}
+.badge-login,.badge-logout{background:var(--s-100);color:var(--s-500);}
+.activity-details{font-family:var(--font-mono);font-size:11px;color:var(--s-600);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;}
+.activity-details.expanded{white-space:pre-wrap;word-break:break-all;}
+/* drivers */
+.drivers-summary{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;padding:12px 16px;background:var(--s-50);border:1px solid var(--s-200);border-radius:var(--r-md);font-size:12px;}
+.drivers-summary .ds-item{text-align:center;min-width:64px;}
+.drivers-summary .ds-item .ds-val{font-family:var(--font-mono);font-size:22px;font-weight:600;color:var(--cl-navy-800);font-variant-numeric:tabular-nums;}
+.drivers-summary .ds-item .ds-label{color:var(--s-500);font-family:var(--font-mono);font-size:9px;text-transform:uppercase;letter-spacing:.06em;}
+.hours-bar{position:relative;height:18px;background:var(--s-100);border-radius:99px;overflow:hidden;min-width:104px;font-size:10px;border:1px solid var(--line);}
+.hours-bar .hb-fill{position:absolute;top:0;left:0;height:100%;border-radius:99px;transition:width .3s;}
+.hours-bar .hb-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:600;color:var(--s-900);text-shadow:0 0 3px rgba(255,255,255,.85);font-variant-numeric:tabular-nums;}
+.hb-green{background:var(--cl-green-500);} .hb-yellow{background:var(--cl-amber-500);} .hb-red{background:var(--cl-red-600);}
+.med-badge{display:inline-block;padding:2px 8px;border-radius:5px;font-family:var(--font-mono);font-size:9.5px;font-weight:600;}
+.med-valid{background:var(--cl-green-50);color:var(--cl-green-700);} .med-expiring{background:var(--amber-50);color:var(--amber-700);}
+.med-expired{background:var(--red-50);color:var(--cl-red-600);} .med-unknown{background:var(--s-100);color:var(--s-500);}
+.endorsement-badge{display:inline-block;padding:1px 6px;border-radius:4px;font-family:var(--font-mono);font-size:9px;font-weight:600;background:var(--blue-50);color:var(--cl-navy-700);margin-right:3px;}
+.driver-status-dot{display:inline-block;width:10px;height:10px;border-radius:50%;}
+.driver-status-dot.on-shift{background:var(--cl-green-500);box-shadow:0 0 0 3px rgba(52,176,97,.25);}
+.driver-status-dot.off-shift{background:var(--s-400);}
+.batch-results{max-height:300px;overflow-y:auto;font-size:12px;border:1px solid var(--s-200);border-radius:var(--r-md);margin-top:8px;}
+.batch-results table{width:100%;border-collapse:collapse;}
+.batch-results th{background:var(--cl-navy-800);color:#fff;padding:8px 6px;text-align:left;position:sticky;top:0;font-size:11px;}
+.batch-results td{padding:6px;border-bottom:1px solid var(--line);}
+.legend{display:flex;gap:14px;align-items:center;font-size:11px;color:var(--s-600);}
+.legend-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:middle;}
+
+/* ============================================================ RESPONSIVE */
+@media (max-width:1180px){
+  .kpi-strip{grid-template-columns:repeat(4,1fr);}
+  .kpi:nth-child(n+5){border-top:1px solid var(--line);}
+  .container{grid-template-columns:320px 1fr 340px;}
+}
+@media (max-width:960px){
+  body{overflow:auto;height:auto;min-height:100vh;}
+  .container{grid-template-columns:1fr;}
+  .sidebar{border-right:none;border-bottom:1px solid var(--s-300);max-height:none;}
+  .map-col{height:58vh;min-height:360px;}
+  .veh-rail{border-left:none;border-top:1px solid var(--s-300);max-height:70vh;}
+  .kpi-strip{grid-template-columns:repeat(2,1fr);}
+  .ops-title{font-size:11px;}
+}
+@media (max-width:560px){
+  .ops-bar{gap:8px;padding:0 10px;}
+  .ops-chip{display:none;}
+  .ops-title{font-size:10px;letter-spacing:.04em;}
+  .ops-foot{gap:12px;font-size:10px;}
+  .settings-form .form-row{grid-template-columns:1fr;}
+  .hos-totals{grid-template-columns:repeat(2,1fr);}
+}
+
+/* ============================================================ POLISHED MAP MARKERS */
+.vmark-wrap,.epin-wrap{background:none!important;border:none!important;}
+.vm{width:14px;height:14px;border:2px solid #fff;box-shadow:0 1px 5px rgba(12,40,64,.5);box-sizing:content-box;position:relative;}
+.vm.truck{border-radius:50%;}
+.vm.trailer{border-radius:4px;}
+.vm.moving{background:var(--st-move);}
+.vm.idle{background:var(--st-idle);}
+.vm.off{background:var(--st-off);}
+.vm.moving::after{content:'';position:absolute;left:50%;top:50%;width:14px;height:14px;border-radius:50%;border:2px solid var(--st-move);transform:translate(-50%,-50%);animation:vmpulse 1.9s ease-out infinite;}
+@keyframes vmpulse{0%{opacity:.55;transform:translate(-50%,-50%) scale(.7);}100%{opacity:0;transform:translate(-50%,-50%) scale(2.6);}}
+@media (prefers-reduced-motion:reduce){.vm.moving::after{display:none;}}
+.epin{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 3px 9px rgba(12,40,64,.42);color:#fff;}
+.epin svg{width:15px;height:15px;}
+.epin.mill{background:var(--cl-navy-700);}
+.epin.yard{background:var(--cl-green-600);}
+.epin.truck{background:var(--cl-amber-500);}
 </style>
 </head>
 <body>
-<div class="header">
-  <div>
-    <h1>Carter Lumber Route Planner</h1>
-    <div class="subtitle">Mill / Supplier to Yard — Road Distance & Route</div>
-  </div>
-  <div class="header-actions">
-    <button class="header-btn" onclick="openDriversModal()" title="Drivers" style="transform:none;">🧑‍✈️</button>
-    <button class="header-btn" onclick="openSettingsModal()" title="Settings">⚙️</button>
+<!-- ============================ OPS BAR ============================ -->
+<div class="ops-bar">
+  <div class="ops-logo">CL</div>
+  <div class="ops-title">CARTER LUMBER · LOGISTICS OPS</div>
+  <div class="ops-chip"><span class="ops-live"></span>LIVE</div>
+  <div class="ops-chip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>BRANCH 570</div>
+  <div class="ops-right">
+    <div class="ops-chip"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg><span id="opsClock">—</span></div>
+    <button class="ops-ic" onclick="openDriversModal()" title="Drivers &amp; HOS"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"/></svg></button>
+    <button class="ops-ic" onclick="openSettingsModal()" title="Settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg></button>
   </div>
 </div>
+
+<!-- ============================ KPI STRIP ============================ -->
+<div class="kpi-strip">
+  <div class="kpi"><div class="kpi-lbl">Fleet</div><div class="kpi-val" id="kpiFleet">—</div><div class="kpi-bar"><i id="kpiFleetBar" style="width:100%;background:var(--s-400)"></i></div></div>
+  <div class="kpi"><div class="kpi-lbl">Moving</div><div class="kpi-val" id="kpiMoving">—</div><div class="kpi-bar"><i id="kpiMovingBar" style="width:0%;background:var(--st-move)"></i></div></div>
+  <div class="kpi"><div class="kpi-lbl">Idling</div><div class="kpi-val" id="kpiIdling">—</div><div class="kpi-bar"><i id="kpiIdlingBar" style="width:0%;background:var(--st-idle)"></i></div></div>
+  <div class="kpi"><div class="kpi-lbl">Off</div><div class="kpi-val" id="kpiOff">—</div><div class="kpi-bar"><i id="kpiOffBar" style="width:0%;background:var(--st-off)"></i></div></div>
+  <div class="kpi"><div class="kpi-lbl">Routes Today</div><div class="kpi-val" id="kpiRoutes">—</div><div class="kpi-bar"><i id="kpiRoutesBar" style="width:0%;background:var(--cl-navy-700)"></i></div></div>
+  <div class="kpi"><div class="kpi-lbl">Avg Speed</div><div class="kpi-val"><span id="kpiAvgSpd">—</span><span class="u"> mph</span></div><div class="kpi-bar"><i id="kpiAvgSpdBar" style="width:0%;background:var(--cl-green-600)"></i></div></div>
+  <div class="kpi"><div class="kpi-lbl">Speeding</div><div class="kpi-val" id="kpiAlerts">—</div><div class="kpi-bar"><i id="kpiAlertsBar" style="width:0%;background:var(--st-off)"></i></div></div>
+</div>
+
+<!-- ============================ 3-COL BODY ============================ -->
 <div class="container">
+  <!-- ---------- LEFT CONTROL RAIL ---------- -->
   <div class="sidebar">
     <div class="tab-bar">
-      <button class="tab-btn active" data-tab="single">Single Route</button>
+      <button class="tab-btn active" data-tab="single">Single</button>
+      <button class="tab-btn" data-tab="truck">Truck</button>
       <button class="tab-btn" data-tab="today">Today</button>
-      <button class="tab-btn" data-tab="schedule">Schedule</button>
+      <button class="tab-btn" data-tab="schedule">Sched</button>
     </div>
 
-    <!-- DIESEL CONFIG (shared) -->
-    <div class="diesel-config">
-      <div class="section-label" style="color:#2e7d32;">Diesel Fuel Settings</div>
+    <!-- shared diesel settings -->
+    <div class="panelhd"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 20.5V5.5A2 2 0 0 1 6.5 3.5h5a2 2 0 0 1 2 2v15"/><path d="M3.5 20.5h11"/><path d="M13.5 8h3l2 2v6a1.6 1.6 0 0 1-3.2 0V12"/><path d="M6.5 7h5v4h-5z"/></svg>Diesel Fuel Settings</div>
+    <div class="blk">
       <input type="hidden" id="eiaApiKey" value="kxKiEkyFtNPI0Fwkh4fG61rBtA3n1F7z6mOMUX06" />
-      <div class="row">
-        <div>
-          <label>Truck MPG</label>
-          <input type="number" id="truckMpg" value="6.5" min="1" max="15" step="0.5" />
+      <div class="diesel-config">
+        <div class="row">
+          <div><label>Truck MPG</label><input type="number" id="truckMpg" value="6.5" min="1" max="15" step="0.5" /></div>
+          <div><label>Tank Size · gal</label><input type="number" id="tankSize" value="150" min="50" max="300" step="10" /></div>
         </div>
-        <div>
-          <label>Tank Size (gal)</label>
-          <input type="number" id="tankSize" value="150" min="50" max="300" step="10" />
-        </div>
+        <div id="dieselStatus" class="diesel-status"></div>
       </div>
-      <div id="dieselStatus" class="diesel-status"></div>
     </div>
 
     <!-- SINGLE ROUTE TAB -->
     <div id="tab-single" class="tab-content active">
-      <div>
-        <div class="section-label">1. Select Mill / Supplier</div>
-        <select id="millSelect"><option value="">— Choose a mill or supplier —</option></select>
-        <div id="millDetails" class="loc-details" style="display:none"></div>
-      </div>
-      <div>
-        <div class="section-label">2. Select Yard</div>
-        <select id="yardSelect"><option value="">— Choose a yard —</option></select>
-        <div id="yardDetails" class="loc-details" style="display:none"></div>
-      </div>
-      <button class="btn btn-primary" id="routeBtn" disabled>Get Route & Distance</button>
-      <button class="btn btn-secondary" id="clearBtn" style="display:none">Clear Route</button>
-      <button class="btn btn-schedule" id="scheduleBtn" style="display:none" onclick="openScheduleModal('single')">📅 Schedule Route</button>
-      <div id="statusMsg" class="status-msg" style="display:none"></div>
-      <div id="resultBox" class="result-box" style="display:none">
-        <div class="result-title">Route Summary</div>
-        <div class="distance-highlight" id="distMiles">—</div>
-        <div class="distance-sub" id="distKm"></div>
-        <hr class="divider" style="margin: 10px 0;">
-        <div class="result-row"><span class="result-label">Est. Drive Time</span><span class="result-value" id="driveTime">—</span></div>
-        <div class="result-row"><span class="result-label">From</span><span class="result-value" id="fromName">—</span></div>
-        <div class="result-row"><span class="result-label">To</span><span class="result-value" id="toName">—</span></div>
-      </div>
-      <div id="fuelBox" class="fuel-box" style="display:none">
-        <div class="fuel-title">Fuel Cost Estimate</div>
-        <div class="fuel-highlight" id="fuelCostTotal">—</div>
-        <div class="fuel-sub" id="fuelCostSub"></div>
-        <hr class="divider" style="margin: 10px 0;">
-        <div class="result-row"><span class="result-label">Gallons needed</span><span class="result-value" id="fuelGallons">—</span></div>
-        <div class="result-row"><span class="result-label">Avg. diesel price</span><span class="result-value" id="fuelAvgPrice">—</span></div>
-        <div class="result-row"><span class="result-label">Fuel stops needed</span><span class="result-value" id="fuelStops">—</span></div>
-        <div id="stateBreakdown" style="display:none; margin-top:10px;">
-          <div style="font-size:11px; font-weight:700; color:#888; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:6px;">Diesel Prices by State Along Route</div>
-          <table class="state-price-table">
-            <thead><tr><th>State</th><th>Price/Gal</th><th>Est. Miles</th><th>Est. Cost</th></tr></thead>
-            <tbody id="statePriceTbody"></tbody>
-          </table>
+      <div class="blk">
+        <div>
+          <div class="section-label">1 · Mill / Supplier</div>
+          <select id="millSelect"><option value="">— Choose a mill or supplier —</option></select>
+          <div id="millDetails" class="loc-details" style="display:none;margin-top:6px"></div>
         </div>
-      </div>
-      <div id="weatherBox" class="weather-box" style="display:none">
-        <div class="weather-title">Weather Along Route</div>
-        <div id="weatherProgress" style="display:none">
-          <div style="font-size:11px; color:#1565c0; margin-bottom:4px;" id="weatherProgressLabel">Fetching weather...</div>
-          <div class="progress-bar"><div class="progress-fill" id="weatherProgressFill" style="width:0%"></div></div>
+        <div>
+          <div class="section-label">2 · Yard</div>
+          <select id="yardSelect"><option value="">— Choose a yard —</option></select>
+          <div id="yardDetails" class="loc-details" style="display:none;margin-top:6px"></div>
         </div>
-        <div id="weatherPoints"></div>
+        <button class="btn btn-primary" id="routeBtn" disabled>Get Route &amp; Distance</button>
+        <button class="btn btn-secondary" id="clearBtn" style="display:none">Clear Route</button>
+        <button class="btn btn-schedule" id="scheduleBtn" style="display:none" onclick="openScheduleModal('single')">Schedule Route</button>
+        <div id="statusMsg" class="status-msg" style="display:none"></div>
+        <div id="resultBox" class="result-box" style="display:none">
+          <div class="result-title">Route Summary</div>
+          <div class="distance-highlight" id="distMiles">—</div>
+          <div class="distance-sub" id="distKm"></div>
+          <hr class="divider" style="margin: 10px 0;">
+          <div class="result-row"><span class="result-label">Est. Drive Time</span><span class="result-value" id="driveTime">—</span></div>
+          <div class="result-row"><span class="result-label">From</span><span class="result-value" id="fromName">—</span></div>
+          <div class="result-row"><span class="result-label">To</span><span class="result-value" id="toName">—</span></div>
+        </div>
+        <div id="fuelBox" class="fuel-box" style="display:none">
+          <div class="fuel-title">Fuel Cost Estimate</div>
+          <div class="fuel-highlight" id="fuelCostTotal">—</div>
+          <div class="fuel-sub" id="fuelCostSub"></div>
+          <hr class="divider" style="margin: 10px 0;">
+          <div class="result-row"><span class="result-label">Gallons needed</span><span class="result-value" id="fuelGallons">—</span></div>
+          <div class="result-row"><span class="result-label">Avg. diesel price</span><span class="result-value" id="fuelAvgPrice">—</span></div>
+          <div class="result-row"><span class="result-label">Fuel stops needed</span><span class="result-value" id="fuelStops">—</span></div>
+          <div id="stateBreakdown" style="display:none; margin-top:10px;">
+            <div class="section-label">Diesel Prices by State</div>
+            <table class="state-price-table">
+              <thead><tr><th>State</th><th>Price/Gal</th><th>Est. Miles</th><th>Est. Cost</th></tr></thead>
+              <tbody id="statePriceTbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="weatherBox" class="weather-box" style="display:none">
+          <div class="weather-title">Weather Along Route</div>
+          <div id="weatherProgress" style="display:none">
+            <div style="font-size:11px; color:var(--cl-navy-700); margin-bottom:4px;" id="weatherProgressLabel">Fetching weather...</div>
+            <div class="progress-bar"><div class="progress-fill" id="weatherProgressFill" style="width:0%"></div></div>
+          </div>
+          <div id="weatherPoints"></div>
+        </div>
       </div>
     </div>
 
-    <!-- ROUTE TRUCK TAB -->
+    <!-- TRUCK ROUTE TAB -->
+    <div id="tab-truck" class="tab-content">
+      <div class="blk">
+        <div>
+          <div class="section-label">Routing Mode</div>
+          <div class="route-mode-toggle" id="truckRouteModeToggle">
+            <button type="button" class="active" data-mode="truck" onclick="setTruckRouteMode('truck')">Truck-safe HGV</button>
+            <button type="button" data-mode="fast" onclick="setTruckRouteMode('fast')">Fastest</button>
+          </div>
+          <div style="font-size:10.5px;color:var(--s-500);margin-top:6px;line-height:1.45;">
+            <strong>Truck-safe</strong> avoids low bridges &amp; weight limits (OpenRouteService). <strong>Fastest</strong> uses live traffic (Mapbox).
+          </div>
+        </div>
+        <div>
+          <div class="section-label"><span class="tr-step-num">1</span>Select Truck</div>
+          <select id="truckRouteSelect"><option value="">— Loading trucks… —</option></select>
+          <div id="truckRouteDetails" class="loc-details" style="display:none;margin-top:6px"></div>
+        </div>
+        <div>
+          <div class="section-label"><span class="tr-step-num">2</span>Mill / Supplier</div>
+          <select id="truckRouteMillSelect"><option value="">— Choose a mill or supplier —</option></select>
+          <div id="truckRouteMillDetails" class="loc-details" style="display:none;margin-top:6px"></div>
+        </div>
+        <div>
+          <div class="section-label"><span class="tr-step-num">3</span>Yard</div>
+          <select id="truckRouteYardSelect"><option value="">— Choose a yard —</option></select>
+          <div id="truckRouteYardDetails" class="loc-details" style="display:none;margin-top:6px"></div>
+        </div>
+        <button class="btn btn-primary" id="truckRouteBtn" disabled>Calculate Truck Route</button>
+        <button class="btn btn-secondary" id="truckRouteClearBtn" style="display:none">Clear Route</button>
+        <button class="btn btn-schedule" id="truckScheduleBtn" style="display:none" onclick="openScheduleModal('truck')">Schedule This Route</button>
+        <div id="truckRouteStatus" class="status-msg" style="display:none"></div>
+        <div id="truckRouteTotalBox" class="trip-total" style="display:none">
+          <div class="tt-label">Total Trip · Truck → Mill → Yard</div>
+          <div class="tt-val" id="truckTotalMiles">—</div>
+          <div style="font-size:12px;opacity:.82;font-family:var(--font-mono);" id="truckTotalKm"></div>
+          <div style="margin-top:6px;font-size:13px;"><span style="opacity:.8;">Drive time</span> · <span id="truckTotalTime" style="font-weight:600;">—</span></div>
+          <div id="truckRouteSourceNote" style="font-size:10.5px;opacity:.78;margin-top:6px;"></div>
+        </div>
+        <div id="truckLeg1Box" class="leg-card leg1" style="display:none">
+          <span class="leg-tag">Leg 1 · Truck → Mill</span>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <span class="leg-miles" id="truckLeg1Miles">—</span>
+            <span style="font-size:13px;" id="truckLeg1Time">—</span>
+          </div>
+          <div class="result-row"><span class="result-label">From</span><span class="result-value" id="truckLeg1From">—</span></div>
+          <div class="result-row" style="border-bottom:none;"><span class="result-label">To</span><span class="result-value" id="truckLeg1To">—</span></div>
+        </div>
+        <div id="truckLeg2Box" class="leg-card leg2" style="display:none">
+          <span class="leg-tag">Leg 2 · Mill → Yard</span>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <span class="leg-miles" id="truckLeg2Miles">—</span>
+            <span style="font-size:13px;" id="truckLeg2Time">—</span>
+          </div>
+          <div class="result-row"><span class="result-label">From</span><span class="result-value" id="truckLeg2From">—</span></div>
+          <div class="result-row" style="border-bottom:none;"><span class="result-label">To</span><span class="result-value" id="truckLeg2To">—</span></div>
+        </div>
+        <div id="truckFuelBox" class="fuel-box" style="display:none">
+          <div class="fuel-title">Fuel Cost Estimate</div>
+          <div class="fuel-highlight" id="truckFuelCostTotal">—</div>
+          <hr class="divider" style="margin:10px 0;">
+          <div class="result-row"><span class="result-label">Gallons needed</span><span class="result-value" id="truckFuelGallons">—</span></div>
+          <div class="result-row" style="border-bottom:none;"><span class="result-label">Avg. diesel price</span><span class="result-value" id="truckFuelAvgPrice">—</span></div>
+        </div>
+        <div id="truckRouteWeatherBox" class="weather-box" style="display:none">
+          <div class="weather-title">Weather Along Route</div>
+          <div id="truckWeatherProgress" style="display:none">
+            <div style="font-size:11px; color:var(--cl-navy-700); margin-bottom:4px;" id="truckWeatherProgressLabel">Fetching weather...</div>
+            <div class="progress-bar"><div class="progress-fill" id="truckWeatherProgressFill" style="width:0%"></div></div>
+          </div>
+          <div id="truckWeatherPoints"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TODAY TAB -->
     <div id="tab-today" class="tab-content">
-      <!-- Date controls -->
-      <div class="today-datebar">
-        <button class="today-arrow" onclick="changeTodayDate(-1)" title="Previous day">‹</button>
-        <input type="date" id="todayDateInput" onchange="onTodayDateChange()" />
-        <button class="today-arrow" onclick="changeTodayDate(1)" title="Next day">›</button>
-        <button class="today-arrow" onclick="jumpToToday()" title="Jump to today" style="font-size:11px;padding:0 10px;">Today</button>
-        <button onclick="refreshTodayData()" title="Refresh" style="margin-left:auto;font-size:12px;background:none;border:1px solid #ccc;border-radius:6px;padding:4px 9px;cursor:pointer;color:#555;">🔄</button>
-      </div>
-
-      <!-- Scheduled Routes list for selected day -->
-      <div>
-        <div class="section-label" id="todayRoutesLabel">Routes</div>
-        <div id="todayRoutesList" class="today-list">
-          <div style="padding:16px;text-align:center;color:#888;font-size:12px;">Loading…</div>
+      <div class="panelhd"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"/></svg>Route Date</div>
+      <div class="blk">
+        <div class="today-datebar">
+          <button class="c-nav" onclick="changeTodayDate(-1)" title="Previous day"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5l-7 7 7 7"/></svg></button>
+          <input type="date" id="todayDateInput" onchange="onTodayDateChange()" />
+          <button class="c-nav" onclick="changeTodayDate(1)" title="Next day"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5l7 7-7 7"/></svg></button>
+          <button class="today-arrow" onclick="jumpToToday()" title="Jump to today" style="width:auto;padding:0 12px;font-size:11px;">Today</button>
         </div>
       </div>
-
-      <!-- Vehicle filter -->
-      <div>
-        <div class="section-label" style="display:flex;justify-content:space-between;align-items:center;">
-          Vehicles
-          <span id="todayVehicleCount" style="font-weight:400;text-transform:none;font-size:10px;color:#888;">—</span>
-        </div>
-        <input type="search" id="todayVehicleFilter" placeholder="Filter by #, operator, city…" oninput="onTodayVehicleFilterChange(this.value)"
-          style="width:100%;padding:8px 10px;border:1px solid #ccc;border-radius:6px;font-size:13px;margin-bottom:6px;" />
-        <div id="todayVehicleList" class="today-list" style="max-height:220px;overflow-y:auto;">
-          <div style="padding:12px;text-align:center;color:#888;font-size:12px;">Loading…</div>
-        </div>
-        <div style="font-size:10px;color:#999;margin-top:4px;">Auto-refreshes every 60s while this tab is open.</div>
-      </div>
-
-      <div class="result-box" style="background:#f7f9fb;margin-top:6px;">
-        <div style="font-size:11px;color:#666;line-height:1.5;">
-          💡 <strong>Tip:</strong> Click a route or vehicle in the lists to zoom the map to it.
-          To create a new route, use the <strong>Single Route</strong> tab.
+      <div class="panelhd"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8 17.5h6.5a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8"/></svg><span id="todayRoutesLabel">Today's Routes · 0</span></div>
+      <div class="blk" style="border-bottom:none;">
+        <div id="todayRoutesList" class="today-list" style="max-height:calc(100vh - 360px);min-height:80px;">
+          <div class="c-empty">Loading…</div>
         </div>
       </div>
     </div>
 
     <!-- SCHEDULE TAB -->
     <div id="tab-schedule" class="tab-content">
-      <div class="section-label">Next 7 Days</div>
-      <div id="next7Days" class="today-list" style="max-height:calc(100vh - 280px);">
-        <div style="padding:16px;text-align:center;color:#888;font-size:12px;">Loading…</div>
+      <div class="panelhd"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"/></svg>Next 7 Days</div>
+      <div class="blk" style="border-bottom:none;">
+        <div id="next7Days" class="today-list" style="max-height:calc(100vh - 320px);">
+          <div class="c-empty">Loading…</div>
+        </div>
+        <div class="info-card">Click a day in the calendar to see its routes. Click a route to edit.</div>
       </div>
-      <div class="result-box" style="background:#f7f9fb;margin-top:6px;">
-        <div style="font-size:11px;color:#666;line-height:1.5;">
-          💡 Click a day in the calendar to see all routes for that day. Click a route to edit.
+    </div>
+  </div>
+
+  <!-- ---------- CENTER MAP ---------- -->
+  <div class="map-col">
+    <div id="map"></div>
+    <div class="map-tags">
+      <div class="map-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-5.5 6.5-10.5a6.5 6.5 0 0 0-13 0C5.5 15.5 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/></svg><span id="mapFleetTag">FLEET MAP</span></div>
+      <div class="map-tag btn-tag" id="trafficToggleBtn" onclick="toggleTraffic()" title="Toggle live road congestion"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l8.5 4.5-8.5 4.5L3.5 8z"/><path d="M3.5 12.5l8.5 4.5 8.5-4.5"/></svg><span id="trafficToggleLbl">TRAFFIC OFF</span></div>
+    </div>
+    <div class="map-controls">
+      <button class="map-tag btn-tag on" id="truckToggleBtn" onclick="toggleTrucks()" title="Toggle Branch 570 fleet"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5h10.5v8H3z"/><path d="M13.5 9h3.5l2.5 2.5v3h-6z"/><circle cx="6.5" cy="16.5" r="1.6"/><circle cx="16" cy="16.5" r="1.6"/></svg><span id="truckToggleLbl">FLEET</span></button>
+      <div class="truck-status-bar" id="truckStatusBar"></div>
+    </div>
+    <div id="scheduleMainPane" class="schedule-main-pane" style="display:none;">
+      <div class="schedule-main-header">
+        <button onclick="prevMonth()" class="cal-nav" title="Previous month">‹</button>
+        <div id="calendarMonthLabel" class="cal-month-label">—</div>
+        <button onclick="nextMonth()" class="cal-nav" title="Next month">›</button>
+        <button onclick="jumpToCalendarToday()" class="cal-today-btn">Today</button>
+        <div style="flex:1;"></div>
+        <div class="cal-legend">
+          <span class="cal-legend-item"><span class="today-status-badge status-scheduled">scheduled</span></span>
+          <span class="cal-legend-item"><span class="today-status-badge status-in-progress">in-progress</span></span>
+          <span class="cal-legend-item"><span class="today-status-badge status-delivered">delivered</span></span>
+          <span class="cal-legend-item"><span class="today-status-badge status-cancelled">cancelled</span></span>
         </div>
       </div>
+      <div id="calendarGrid" class="calendar-grid-large"></div>
     </div>
+  </div>
 
-    <div class="legend">
-      <div><span class="legend-dot" style="background:#c62828;"></span>Mill</div>
-      <div><span class="legend-dot" style="background:#1565c0;"></span>Yard</div>
-      <div><span class="legend-dot" style="background:#2e7d32; width:20px; height:4px; border-radius:2px;"></span>Route</div>
+  <!-- ---------- RIGHT VEHICLE TELEMETRY RAIL ---------- -->
+  <div class="veh-rail">
+    <div class="panelhd">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5h10.5v8H3z"/><path d="M13.5 9h3.5l2.5 2.5v3h-6z"/><circle cx="6.5" cy="16.5" r="1.6"/><circle cx="16" cy="16.5" r="1.6"/></svg>
+      Vehicles · <span id="vehCount" style="text-transform:none;letter-spacing:0;color:var(--s-700);">—</span>
+      <span class="veh-filter"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input type="search" id="vehFilter" placeholder="Filter…" oninput="onTodayVehicleFilterChange(this.value)" /></span>
     </div>
-    <div class="info-card">
-      Routing via Mapbox (traffic-aware) with OSRM fallback. Diesel prices via U.S. EIA weekly data. Weather via Open-Meteo. Truck locations via IntelliShift (Branch 570).
-    </div>
-  </div>
-  <div id="map"></div>
-  <div id="scheduleMainPane" class="schedule-main-pane" style="display:none;">
-    <div class="schedule-main-header">
-      <button onclick="prevMonth()" class="cal-nav" title="Previous month">‹</button>
-      <div id="calendarMonthLabel" class="cal-month-label">—</div>
-      <button onclick="nextMonth()" class="cal-nav" title="Next month">›</button>
-      <button onclick="jumpToCalendarToday()" class="cal-today-btn">Today</button>
-      <div style="flex:1;"></div>
-      <div class="cal-legend">
-        <span class="cal-legend-item"><span class="today-status-badge status-scheduled">scheduled</span></span>
-        <span class="cal-legend-item"><span class="today-status-badge status-in-progress">in-progress</span></span>
-        <span class="cal-legend-item"><span class="today-status-badge status-delivered">delivered</span></span>
-        <span class="cal-legend-item"><span class="today-status-badge status-cancelled">cancelled</span></span>
-      </div>
-    </div>
-    <div id="calendarGrid" class="calendar-grid-large"></div>
-  </div>
-  <div style="position:absolute; bottom:24px; right:12px; z-index:1000; display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
-    <button class="truck-toggle" id="trafficToggleBtn" onclick="toggleTraffic()" title="Show live road congestion">🚦 Show Traffic Layer</button>
-    <div style="display:flex; gap:6px; align-items:center;">
-      <button class="truck-toggle" id="truckToggleBtn" onclick="toggleTrucks()">🚛 Show Branch 570 Trucks</button>
-      <button class="truck-toggle" id="truckRefreshBtn" onclick="refreshTrucks()" title="Refresh truck positions now" style="display:none; padding:7px 10px;">🔄</button>
-    </div>
-    <div class="truck-status-bar" id="truckStatusBar"></div>
+    <div class="veh-thead"><span>Unit</span><span>Status</span><span>Location</span><span class="r">mph</span><span class="r">seen</span></div>
+    <div class="veh-body" id="vehTableBody"><div class="veh-empty">Loading fleet…</div></div>
   </div>
 </div>
 
+<!-- ============================ FOOTER ============================ -->
+<div class="ops-foot">
+  <div class="foot-seg"><span class="foot-sd" style="background:var(--st-move)"></span><span class="foot-n" id="footMoving">0</span> moving</div>
+  <div class="foot-seg"><span class="foot-sd" style="background:var(--st-idle)"></span><span class="foot-n" id="footIdle">0</span> idling</div>
+  <div class="foot-seg"><span class="foot-sd" style="background:var(--st-off)"></span><span class="foot-n" id="footOff">0</span> off</div>
+  <div class="foot-right"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 8a7.5 7.5 0 1 0 1.2 5"/><path d="M19.5 3.5V8H15"/></svg>Auto-refresh 60s · Updated <span id="footUpdated">—</span></div>
+</div>
+
 <script>
+
 let MILLS = [];
 let YARDS = [];
 
@@ -449,6 +729,24 @@ const geocodeCache = {};
 const SVG_TRUCK   = '<svg viewBox="0 0 22 12" width="18" height="10" xmlns="http://www.w3.org/2000/svg" fill="currentColor" style="vertical-align:middle;margin-right:3px;"><rect x="0" y="3" width="6" height="6" rx="0.8"/><rect x="6.5" y="1" width="13" height="8" rx="0.4"/><circle cx="3" cy="10.5" r="1.3"/><circle cx="11" cy="10.5" r="1.3"/><circle cx="17" cy="10.5" r="1.3"/></svg>';
 const SVG_TRAILER = '<svg viewBox="0 0 20 12" width="18" height="10" xmlns="http://www.w3.org/2000/svg" fill="currentColor" style="vertical-align:middle;margin-right:3px;"><rect x="0" y="1" width="19" height="8" rx="0.4"/><circle cx="4"  cy="10.5" r="1.3"/><circle cx="15" cy="10.5" r="1.3"/></svg>';
 function vehicleIcon(type) { return type === 'trailer' ? SVG_TRAILER : SVG_TRUCK; }
+
+// Clean status-colored fleet marker: truck = circle, trailer = rounded square,
+// moving gets a pulse ring. Replaces the old always-on white text pill.
+function vehicleDivIcon(v) {
+  const moving = parseFloat(v.speed) > 0 && v.engineOn;
+  const st = moving ? 'moving' : (v.engineOn ? 'idle' : 'off');
+  const shape = v.type === 'trailer' ? 'trailer' : 'truck';
+  return L.divIcon({ className: 'vmark-wrap', html: `<div class="vm ${shape} ${st}"></div>`, iconSize: [18, 18], iconAnchor: [9, 9], popupAnchor: [0, -9] });
+}
+// Rounded-chip endpoint markers for route mill / yard / truck origin.
+const EPIN_SVG = {
+  mill:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V10l6 3.5V10l6 3.5V7l3 1.5V20z"/><path d="M2.5 20h19"/></svg>',
+  yard:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V8.5L12 4l8 4.5V20z"/><path d="M9.5 20v-6h5v6"/></svg>',
+  truck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5h10.5v8H3z"/><path d="M13.5 9h3.5l2.5 2.5v3h-6z"/><circle cx="6.5" cy="16.5" r="1.6"/><circle cx="16" cy="16.5" r="1.6"/></svg>'
+};
+function endpointIcon(kind) {
+  return L.divIcon({ className: 'epin-wrap', html: `<div class="epin ${kind}">${EPIN_SVG[kind] || ''}</div>`, iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -16] });
+}
 let MAPBOX_TOKEN_CLIENT = ''; // fetched from /api/config on load
 fetch('/api/config').then(r => r.json()).then(cfg => { MAPBOX_TOKEN_CLIENT = cfg.mapboxToken || ''; });
 
@@ -969,6 +1267,7 @@ document.getElementById('eiaApiKey').addEventListener('change', function() {
 });
 
 map = L.map('map').setView([35.5, -82.5], 6);
+if (map.zoomControl) map.zoomControl.setPosition('bottomright'); // clear of top tags + left controls
 L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>',
   subdomains: 'abcd',
@@ -997,7 +1296,7 @@ const truckLayer = L.markerClusterGroup({
       else if (v.engineOn) idle++;
       else stopped++;
     });
-    const dominantColor = moving ? '#1565c0' : idle ? '#e65100' : '#b71c1c';
+    const dominantColor = '#2f6fae'; // neutral cluster blue — count, not status (Option C)
     const size = count < 10 ? 32 : count < 50 ? 40 : 48;
     return L.divIcon({
       html: `<div class="veh-cluster" style="background:${dominantColor};width:${size}px;height:${size}px;line-height:${size}px;">${count}</div>`,
@@ -1052,9 +1351,6 @@ async function preloadTruckAssets() {
     const data = await resp.json();
     preloadedAssets = data.assets || [];
     console.log(`[Trucks] Preloaded ${preloadedAssets.length} branch 570 assets`);
-    // Update button to show count
-    const btn = document.getElementById('truckToggleBtn');
-    if (btn && preloadedAssets.length > 0) btn.textContent = `🚛 Show Branch 570 Trucks (${preloadedAssets.length})`;
   } catch(e) { console.warn('[Trucks] Preload skipped:', e.message); }
 }
 
@@ -1064,13 +1360,13 @@ async function loadTrucks() {
   try {
     const resp = await fetch('/api/intellishift/vehicles');
     const data = await resp.json();
-    if (data.error) { statusBar.textContent = '⚠️ ' + data.error; return; }
+    if (data.error) { statusBar.textContent = data.error; return; }
 
     truckLayer.clearLayers();
     const vehicles = data.vehicles || [];
 
     if (vehicles.length === 0) {
-      statusBar.textContent = `${data.total || 0} assets found but no location data yet. Check server log for probe results.`;
+      statusBar.textContent = `${data.total || 0} assets · no location data yet`;
       return;
     }
 
@@ -1082,11 +1378,7 @@ async function loadTrucks() {
       const statusClass = isMoving ? 'moving' : (v.engineOn ? 'idle' : 'stopped');
       const op = v.operator || v.driver || '';
       const labelText = op ? `${v.name} – ${op}` : v.name;
-      const icon = L.divIcon({
-        className: '',
-        html: `<div class="truck-label ${statusClass} ${typeClass}">${vehicleIcon(v.type)}${labelText}</div>`,
-        iconAnchor: [35, 12]
-      });
+      const icon = vehicleDivIcon(v);
       const lastSeen = v.updated ? new Date(v.updated).toLocaleString() : 'Unknown';
       const location = [v.street, v.city, v.state].filter(Boolean).join(', ') || 'Location unknown';
       const headerLine = labelText;
@@ -1104,46 +1396,34 @@ async function loadTrucks() {
       marker.addTo(truckLayer);
     });
 
-    const moving  = vehicles.filter(v => parseFloat(v.speed) > 0).length;
+    const moving  = vehicles.filter(v => parseFloat(v.speed) > 0 && v.engineOn).length;
     const idling  = vehicles.filter(v => parseFloat(v.speed) === 0 && v.engineOn).length;
     const stopped = vehicles.filter(v => !v.engineOn).length;
-    statusBar.textContent = `${vehicles.length} trucks — 🟢 ${moving} moving, 🟡 ${idling} idling, 🔴 ${stopped} off. Updated ${new Date().toLocaleTimeString()}`;
+    statusBar.textContent = `${vehicles.length} units · ${moving} mov · ${idling} idle · ${stopped} off`;
     console.log(`[Trucks] ${vehicles.length} located via ${data.endpoint}`);
   } catch(e) {
-    document.getElementById('truckStatusBar').textContent = '⚠️ Could not connect to IntelliShift.';
+    document.getElementById('truckStatusBar').textContent = 'IntelliShift unavailable';
     console.error('[Trucks] Error:', e);
   }
 }
 
-async function refreshTrucks() {
-  const btn = document.getElementById('truckRefreshBtn');
-  btn.textContent = '⏳';
-  btn.disabled = true;
-  await loadTrucks();
-  btn.textContent = '🔄';
-  btn.disabled = false;
-}
+async function refreshTrucks() { await loadTrucks(); }
 
 function toggleTrucks() {
   const btn = document.getElementById('truckToggleBtn');
-  const refreshBtn = document.getElementById('truckRefreshBtn');
+  const lbl = document.getElementById('truckToggleLbl');
   const statusBar = document.getElementById('truckStatusBar');
-  if (!trucksVisible) {
-    trucksVisible = true;
-    refreshBtn.style.display = '';
-    const count = preloadedAssets ? ` (${preloadedAssets.length})` : '';
-    btn.textContent = `🚛 Hide Branch 570 Trucks${count}`;
-    btn.classList.add('active');
+  trucksVisible = !trucksVisible;
+  if (trucksVisible) {
+    if (lbl) lbl.textContent = 'FLEET';
+    btn.classList.add('on');
     loadTrucks();
     truckRefreshTimer = setInterval(loadTrucks, 60000);
   } else {
-    trucksVisible = false;
-    refreshBtn.style.display = 'none';
-    const count = preloadedAssets ? ` (${preloadedAssets.length})` : '';
-    btn.textContent = `🚛 Show Branch 570 Trucks${count}`;
-    btn.classList.remove('active');
+    if (lbl) lbl.textContent = 'FLEET OFF';
+    btn.classList.remove('on');
     truckLayer.clearLayers();
-    statusBar.textContent = '';
+    if (statusBar) statusBar.textContent = '';
     clearInterval(truckRefreshTimer);
   }
 }
@@ -1155,48 +1435,72 @@ preloadTruckAssets();
 let trafficLayer = null;
 let trafficVisible = false;
 
+let labelsLayer = null;
 function toggleTraffic() {
   const btn = document.getElementById('trafficToggleBtn');
+  const lbl = document.getElementById('trafficToggleLbl');
   if (!trafficVisible) {
     trafficVisible = true;
-    btn.textContent = '🚦 Hide Traffic Layer';
-    btn.classList.add('active');
-    // Mapbox traffic tiles — green/yellow/red congestion overlay
+    if (lbl) lbl.textContent = 'TRAFFIC ON';
+    btn.classList.add('on');
+    // Light "day" traffic style (the night style darkened the whole map). Then re-draw
+    // CARTO place labels on top so road/city names stay legible above the traffic tint.
     if (!trafficLayer) {
       trafficLayer = L.tileLayer(
-        `https://api.mapbox.com/styles/v1/mapbox/traffic-night-v2/tiles/{z}/{x}/{y}?access_token=${MAPBOX_TOKEN_CLIENT}`,
-        { tileSize: 512, zoomOffset: -1, opacity: 0.7, attribution: '© Mapbox Traffic' }
+        `https://api.mapbox.com/styles/v1/mapbox/traffic-day-v2/tiles/{z}/{x}/{y}?access_token=${MAPBOX_TOKEN_CLIENT}`,
+        { tileSize: 512, zoomOffset: -1, opacity: 0.5, attribution: '© Mapbox', zIndex: 300 }
+      );
+    }
+    if (!labelsLayer) {
+      labelsLayer = L.tileLayer(
+        'https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png',
+        { subdomains: 'abcd', maxZoom: 19, zIndex: 350 }
       );
     }
     trafficLayer.addTo(map);
+    labelsLayer.addTo(map);
   } else {
     trafficVisible = false;
-    btn.textContent = '🚦 Show Traffic Layer';
-    btn.classList.remove('active');
+    if (lbl) lbl.textContent = 'TRAFFIC OFF';
+    btn.classList.remove('on');
     if (trafficLayer) map.removeLayer(trafficLayer);
+    if (labelsLayer) map.removeLayer(labelsLayer);
   }
 }
 
 // Tab switching
 document.querySelectorAll('.tab-btn').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    // Ignore .tab-btn elements that aren't primary sidebar tabs (e.g. settings modal tabs)
+    const content = document.getElementById('tab-' + btn.dataset.tab);
+    if (!content) return;
+    document.querySelectorAll('.sidebar > .tab-bar > .tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.sidebar > .tab-content').forEach(c => c.classList.remove('active'));
     btn.classList.add('active');
-    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    content.classList.add('active');
+    // The map is shared. Each tab should only show its own content, so clear the
+    // planning-route artifacts that don't belong to the tab being entered.
+    if (btn.dataset.tab === 'single')      clearTruckRouteOutputs();
+    else if (btn.dataset.tab === 'truck')  clearSingleRouteOutputs();
+    else { clearSingleRouteOutputs(); clearTruckRouteOutputs(); } // today / schedule
     if (btn.dataset.tab === 'today') initTodayTab();
+    if (btn.dataset.tab === 'truck') initTruckRouteTab();
     if (btn.dataset.tab === 'schedule') initScheduleTab();
-    // When switching away from Today, stop auto-refresh
-    if (btn.dataset.tab !== 'today') stopTodayAutoRefresh();
     // Toggle main-pane: show calendar instead of map when Schedule active
     const mapEl = document.getElementById('map');
     const calPane = document.getElementById('scheduleMainPane');
+    const mapControls = document.querySelector('.map-controls');
+    const mapTags = document.querySelector('.map-tags');
     if (btn.dataset.tab === 'schedule') {
       mapEl.style.display = 'none';
       calPane.style.display = 'flex';
+      if (mapControls) mapControls.style.display = 'none';
+      if (mapTags) mapTags.style.display = 'none';
     } else {
       mapEl.style.display = 'block';
       calPane.style.display = 'none';
+      if (mapControls) mapControls.style.display = 'flex';
+      if (mapTags) mapTags.style.display = 'flex';
       // Invalidate map size after being hidden
       setTimeout(() => { if (map) map.invalidateSize(); }, 50);
     }
@@ -1244,7 +1548,7 @@ async function refreshTruckDropdown() {
       opt.value = i;
       const statusIcon = v.engineOn ? (parseFloat(v.speed) > 0 ? '🟢' : '🟡') : '🔴';
       const loc = [v.city, v.state].filter(Boolean).join(', ') || 'Unknown location';
-      opt.textContent = `${statusIcon} ${v.name} — ${loc}`;
+      opt.textContent = `${v.name} — ${loc}`;
       if (v.driver) opt.textContent += ` (${v.driver})`;
       sel.appendChild(opt);
     });
@@ -1270,13 +1574,10 @@ document.getElementById('truckRouteSelect')?.addEventListener('change', () => {
   det.innerHTML = `<strong>${v.name}</strong>${v.driver ? ' — ' + v.driver : ''}<br>${statusIcon} ${statusText}<br>📍 ${loc}`;
   det.style.display = 'block';
   if (truckRouteTruckMarker) map.removeLayer(truckRouteTruckMarker);
-  const typeEmoji = v.type === 'trailer' ? '🚚' : '🚛';
-  const typeClass = v.type === 'trailer' ? 'trailer' : '';
   const labelText = v.driver ? `${v.name} – ${v.driver}` : v.name;
-  const descLine = v.description ? `<br><span style="color:#555;font-size:11px;">${v.description}</span>` : '';
-  const icon = L.divIcon({ className: '', html: `<div class="truck-label moving ${typeClass}">${typeEmoji} ${labelText}</div>`, iconAnchor: [35, 12] });
-  truckRouteTruckMarker = L.marker([v.lat, v.lon], { icon })
-    .bindPopup(`<strong>${labelText}</strong>${descLine}<br>📍 ${loc}`)
+  const descLine = v.description ? `<br><span style="color:var(--s-500);font-size:11px;">${v.description}</span>` : '';
+  truckRouteTruckMarker = L.marker([v.lat, v.lon], { icon: endpointIcon('truck') })
+    .bindPopup(`<strong>${labelText}</strong>${descLine}<br>${loc}`)
     .addTo(map);
   map.setView([v.lat, v.lon], 8);
   checkTruckRouteReady();
@@ -1297,7 +1598,7 @@ truckRouteMillSel?.addEventListener('change', async () => {
     window._lastTruckMillCoord = { lat: coords.lat, lon: coords.lon };
     showStatus('truckRouteStatus', '', false);
     if (truckRouteMillMarker) map.removeLayer(truckRouteMillMarker);
-    truckRouteMillMarker = L.circleMarker([coords.lat, coords.lon], {radius: 8, color: '#c62828', fillColor: '#e53935', fillOpacity: 0.9, weight: 2})
+    truckRouteMillMarker = L.marker([coords.lat, coords.lon], { icon: endpointIcon('mill') })
       .bindPopup(`<b>${m.name}</b><br>${m.address}`).addTo(map);
   } else {
     showStatus('truckRouteStatus', 'Could not geocode mill address.', true);
@@ -1312,7 +1613,7 @@ truckRouteYardSel?.addEventListener('change', () => {
   det.innerHTML = `<strong>${y.storeNumber}</strong> (${y.storeType})<br>${y.street}<br>${y.city}, ${y.state} ${y.zip}`;
   det.style.display = 'block';
   if (truckRouteYardMarker) map.removeLayer(truckRouteYardMarker);
-  truckRouteYardMarker = L.circleMarker([y.lat, y.lon], {radius: 8, color: '#1565c0', fillColor: '#1e88e5', fillOpacity: 0.9, weight: 2})
+  truckRouteYardMarker = L.marker([y.lat, y.lon], { icon: endpointIcon('yard') })
     .bindPopup(`<b>${y.storeNumber}</b> — ${y.city}, ${y.state}`).addTo(map);
   checkTruckRouteReady();
 });
@@ -1328,12 +1629,34 @@ function formatDuration(sec) {
   return h > 0 ? `${h}h ${m}m` : `${m} min`;
 }
 
-function truckTrafficLabel(durSec, typicalSec) {
-  if (!typicalSec) return '';
-  if (durSec > typicalSec + 120) {
-    return ` <span style="color:#c62828;font-size:11px;font-weight:600;">🚦 +${Math.round((durSec-typicalSec)/60)} min</span>`;
+// Routing mode for the Truck Route tab: 'truck' (HGV-safe / ORS) or 'fast' (Mapbox traffic)
+let truckRouteMode = 'truck';
+function setTruckRouteMode(mode) {
+  truckRouteMode = mode;
+  document.querySelectorAll('#truckRouteModeToggle button').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === mode);
+  });
+}
+
+// Split a GeoJSON LineString at the vertex nearest the mill waypoint, returning
+// per-leg coordinate arrays and their haversine lengths (km). ORS truck routes
+// don't return a `legs` array, so we apportion distance/time from the geometry.
+function splitGeometryAtMill(coords, millLon, millLat) {
+  let splitIdx = 0, best = Infinity;
+  for (let i = 0; i < coords.length; i++) {
+    const d = haversine(coords[i][1], coords[i][0], millLat, millLon);
+    if (d < best) { best = d; splitIdx = i; }
   }
-  return ` <span style="color:#2e7d32;font-size:11px;">✅ Clear</span>`;
+  // Clamp so both legs keep >=2 points (caller guarantees coords.length >= 3).
+  splitIdx = Math.max(1, Math.min(splitIdx, coords.length - 2));
+  const polyKm = (pts) => {
+    let s = 0;
+    for (let i = 1; i < pts.length; i++) s += haversine(pts[i-1][1], pts[i-1][0], pts[i][1], pts[i][0]);
+    return s;
+  };
+  const leg1Coords = coords.slice(0, splitIdx + 1);
+  const leg2Coords = coords.slice(splitIdx);
+  return { leg1Coords, leg2Coords, leg1Km: polyKm(leg1Coords), leg2Km: polyKm(leg2Coords) };
 }
 
 document.getElementById('truckRouteBtn')?.addEventListener('click', async () => {
@@ -1343,8 +1666,9 @@ document.getElementById('truckRouteBtn')?.addEventListener('click', async () => 
   const yard  = YARDS[parseInt(truckRouteYardSel.value)];
   const btn   = document.getElementById('truckRouteBtn');
 
-  btn.disabled = true; btn.textContent = 'Calculating route...';
-  showStatus('truckRouteStatus', 'Fetching 3-point route...', false);
+  btn.disabled = true; btn.textContent = 'Calculating route…';
+  showStatus('truckRouteStatus', truckRouteMode === 'truck' ? 'Fetching truck-safe (HGV) route…' : 'Fetching fastest route…', false);
+  clearSingleRouteOutputs();
   truckRouteLayer.clearLayers();
 
   // Hide results
@@ -1353,9 +1677,10 @@ document.getElementById('truckRouteBtn')?.addEventListener('click', async () => 
   });
 
   try {
-    // Single Mapbox call with 3 waypoints: truck → mill → yard
+    // Single call with 3 waypoints: truck → mill → yard
     const coords = `${truck.lon},${truck.lat};${truckRouteMillCoords.lon},${truckRouteMillCoords.lat};${yard.lon},${yard.lat}`;
-    const resp = await fetch(`/api/route?coords=${coords}&overview=full&geometries=geojson`);
+    const endpoint = truckRouteMode === 'truck' ? '/api/truck-route' : '/api/route';
+    const resp = await fetch(`${endpoint}?coords=${coords}&overview=full&geometries=geojson`);
     const data = await resp.json();
 
     if (!data.routes || data.routes.length === 0) {
@@ -1365,48 +1690,75 @@ document.getElementById('truckRouteBtn')?.addEventListener('click', async () => 
     }
 
     const route = data.routes[0];
-    const legs  = route.legs || [];
-    const leg1  = legs[0] || {};  // truck → mill
-    const leg2  = legs[1] || {};  // mill → yard
+    const isFallback  = data._fallback  || false; // straight-line estimate (all routing failed)
+    const isTruckSafe = data._truckSafe || false; // ORS HGV route succeeded
+    const geomCoords = (route.geometry && route.geometry.coordinates) || [];
 
-    // Draw route on map — orange for leg 1, blue for leg 2
-    if (route.geometry) {
-      truckRouteLayer.addLayer(L.geoJSON(route.geometry, {
-        style: { color: '#1565c0', weight: 4, opacity: 0.8 }
-      }));
+    // Authoritative totals from the route summary
+    const totalMiles = ((route.distance || 0) / 1000) * 0.621371;
+    const totalSec   = route.duration || 0;
+    const totalKm    = totalMiles / 0.621371;
+
+    // Split the geometry at the mill so the two legs can be drawn in different colors.
+    // Needs >=3 points to make two real polylines; else apportion by straight-line distance.
+    let leg1Coords = null, leg2Coords = null, geomFrac;
+    if (geomCoords.length >= 3) {
+      const sp = splitGeometryAtMill(geomCoords, truckRouteMillCoords.lon, truckRouteMillCoords.lat);
+      leg1Coords = sp.leg1Coords; leg2Coords = sp.leg2Coords;
+      geomFrac = sp.leg1Km / Math.max(0.0001, sp.leg1Km + sp.leg2Km);
+    } else {
+      const k1 = haversine(truck.lat, truck.lon, truckRouteMillCoords.lat, truckRouteMillCoords.lon);
+      const k2 = haversine(truckRouteMillCoords.lat, truckRouteMillCoords.lon, yard.lat, yard.lon);
+      geomFrac = k1 / Math.max(0.0001, k1 + k2);
     }
-    // Fit map to all 3 points
+    // Leg distances/times: prefer server-provided legs (Mapbox), else apportion totals by fraction.
+    let leg1Miles, leg2Miles, leg1Sec, leg2Sec;
+    const legs = route.legs || [];
+    if (legs.length >= 2) {
+      leg1Miles = ((legs[0].distance || 0) / 1000) * 0.621371;
+      leg2Miles = ((legs[1].distance || 0) / 1000) * 0.621371;
+      leg1Sec = legs[0].duration || 0; leg2Sec = legs[1].duration || 0;
+    } else {
+      leg1Miles = totalMiles * geomFrac;  leg2Miles = totalMiles * (1 - geomFrac);
+      leg1Sec   = totalSec * geomFrac;    leg2Sec   = totalSec * (1 - geomFrac);
+    }
+
+    // Draw route — orange leg 1 (truck→mill), blue leg 2 (mill→yard). Dashed if fallback estimate.
+    const dashed = isFallback ? '8,8' : null;
+    if (leg1Coords && leg2Coords) {
+      truckRouteLayer.addLayer(L.polyline(leg1Coords.map(c => [c[1], c[0]]), { color: '#e65100', weight: 5, opacity: .85, dashArray: dashed }));
+      truckRouteLayer.addLayer(L.polyline(leg2Coords.map(c => [c[1], c[0]]), { color: '#1565c0', weight: 5, opacity: .85, dashArray: dashed }));
+    } else if (route.geometry) {
+      truckRouteLayer.addLayer(L.geoJSON(route.geometry, { style: { color: '#1565c0', weight: 5, opacity: .85, dashArray: dashed } }));
+    }
     map.fitBounds(L.latLngBounds([
       [truck.lat, truck.lon],
       [truckRouteMillCoords.lat, truckRouteMillCoords.lon],
       [yard.lat, yard.lon]
     ]).pad(0.15));
 
-    // Leg 1
-    const leg1Miles = ((leg1.distance || 0) / 1000) * 0.621371;
-    const leg1TimeEl = document.getElementById('truckLeg1Time');
-    leg1TimeEl.innerHTML = formatDuration(leg1.duration || 0) + truckTrafficLabel(leg1.duration, leg1.duration_typical);
+    // Leg 1 (truck → mill)
+    document.getElementById('truckLeg1Time').textContent = formatDuration(leg1Sec);
     document.getElementById('truckLeg1Miles').textContent = `${leg1Miles.toFixed(1)} mi`;
     document.getElementById('truckLeg1From').textContent = truck.name + (truck.city ? ` — ${truck.city}, ${truck.state}` : '');
     document.getElementById('truckLeg1To').textContent = mill.name;
     document.getElementById('truckLeg1Box').style.display = 'block';
 
-    // Leg 2
-    const leg2Miles = ((leg2.distance || 0) / 1000) * 0.621371;
-    const leg2TimeEl = document.getElementById('truckLeg2Time');
-    leg2TimeEl.innerHTML = formatDuration(leg2.duration || 0) + truckTrafficLabel(leg2.duration, leg2.duration_typical);
+    // Leg 2 (mill → yard)
+    document.getElementById('truckLeg2Time').textContent = formatDuration(leg2Sec);
     document.getElementById('truckLeg2Miles').textContent = `${leg2Miles.toFixed(1)} mi`;
     document.getElementById('truckLeg2From').textContent = mill.name;
     document.getElementById('truckLeg2To').textContent = `${yard.storeNumber} — ${yard.city}, ${yard.state}`;
     document.getElementById('truckLeg2Box').style.display = 'block';
 
     // Total
-    const totalMiles = leg1Miles + leg2Miles;
-    const totalSec   = (leg1.duration || 0) + (leg2.duration || 0);
-    const totalKm    = totalMiles / 0.621371;
-    document.getElementById('truckTotalMiles').textContent = `${totalMiles.toFixed(1)} miles`;
+    document.getElementById('truckTotalMiles').textContent = `${totalMiles.toFixed(1)} mi`;
     document.getElementById('truckTotalKm').textContent = `${totalKm.toFixed(1)} km`;
     document.getElementById('truckTotalTime').textContent = formatDuration(totalSec);
+    const srcNote = isTruckSafe ? 'Truck-safe HGV route (avoids restrictions)'
+      : isFallback ? '⚠️ Straight-line estimate — routing services unavailable'
+      : (truckRouteMode === 'truck' ? '⚠️ HGV routing unavailable — showing driving route' : '⚡ Fastest driving route (live traffic)');
+    document.getElementById('truckRouteSourceNote').textContent = srcNote;
     document.getElementById('truckRouteTotalBox').style.display = 'block';
     document.getElementById('truckRouteClearBtn').style.display = 'block';
     document.getElementById('truckScheduleBtn').style.display = 'block';
@@ -1447,7 +1799,7 @@ document.getElementById('truckRouteBtn')?.addEventListener('click', async () => 
         box.style.display = 'block';
         container.innerHTML = '';
         weatherData.forEach((w, i) => {
-          const label = i === 0 ? '🚛 Truck' : i === weatherData.length - 1 ? '🏪 Yard' : i === 1 ? '🏭 Mill area' : 'Along route';
+          const label = i === 0 ? 'Truck' : i === weatherData.length - 1 ? 'Yard' : i === 1 ? 'Mill area' : 'Along route';
           const div = document.createElement('div');
           div.className = 'weather-point';
           div.innerHTML = `
@@ -1471,13 +1823,18 @@ document.getElementById('truckRouteBtn')?.addEventListener('click', async () => 
 });
 
 document.getElementById('truckRouteClearBtn')?.addEventListener('click', () => {
-  truckRouteLayer.clearLayers();
-  ['truckLeg1Box','truckLeg2Box','truckRouteTotalBox','truckFuelBox','truckRouteWeatherBox'].forEach(id => {
-    document.getElementById(id).style.display = 'none';
+  clearTruckRouteOutputs(); // removes lines/markers + hides result panels & buttons
+  // Full reset of selections to mirror the Single Route "Clear" behavior
+  truckRouteSelectedVehicle = null;
+  truckRouteMillCoords = null;
+  const ts = document.getElementById('truckRouteSelect'); if (ts) ts.value = '';
+  if (truckRouteMillSel) truckRouteMillSel.value = '';
+  if (truckRouteYardSel) truckRouteYardSel.value = '';
+  ['truckRouteDetails','truckRouteMillDetails','truckRouteYardDetails'].forEach(id => {
+    const e = document.getElementById(id); if (e) e.style.display = 'none';
   });
-  document.getElementById('truckRouteClearBtn').style.display = 'none';
-  document.getElementById('truckScheduleBtn').style.display = 'none';
   showStatus('truckRouteStatus', '', false);
+  checkTruckRouteReady();
 });
 
 // Populate all dropdowns — mills and yards come from server (API) now, not inline arrays
@@ -1567,7 +1924,7 @@ millSel.addEventListener('change', async () => {
     window._lastMillCoord = { lat: coords.lat, lon: coords.lon };
     showStatus('statusMsg', '', false);
     if (millMarker) map.removeLayer(millMarker);
-    millMarker = L.circleMarker([coords.lat, coords.lon], {radius: 8, color: '#c62828', fillColor: '#e53935', fillOpacity: 0.9, weight: 2})
+    millMarker = L.marker([coords.lat, coords.lon], { icon: endpointIcon('mill') })
       .bindPopup(`<b>${m.name}</b><br>${m.address}`).addTo(map);
     map.setView([coords.lat, coords.lon], 8);
   } else {
@@ -1583,13 +1940,35 @@ yardSel.addEventListener('change', () => {
   det.innerHTML = `<strong>${y.storeNumber}</strong> (${y.storeType})<br>${y.street}<br>${y.city}, ${y.state} ${y.zip}<br>Market: ${y.market}`;
   det.style.display = 'block';
   if (yardMarker) map.removeLayer(yardMarker);
-  yardMarker = L.circleMarker([y.lat, y.lon], {radius: 8, color: '#1565c0', fillColor: '#1e88e5', fillOpacity: 0.9, weight: 2})
+  yardMarker = L.marker([y.lat, y.lon], { icon: endpointIcon('yard') })
     .bindPopup(`<b>${y.storeNumber}</b> — ${y.city}, ${y.state}`).addTo(map);
   checkReady();
 });
 
 function checkReady() {
   document.getElementById('routeBtn').disabled = !(millCoords && yardSel.value !== '');
+}
+
+// The map is shared by the Single Route and Truck Route tabs. These helpers strip the
+// *other* mode's lines/markers/labels and hide its result panels, so switching tabs or
+// recalculating never leaves two overlapping routes on the map.
+function clearSingleRouteOutputs() {
+  routeLayer.clearLayers();
+  if (millMarker) { map.removeLayer(millMarker); millMarker = null; }
+  if (yardMarker) { map.removeLayer(yardMarker); yardMarker = null; }
+  dieselMarkers.forEach(m => map.removeLayer(m)); dieselMarkers = [];
+  ['resultBox','fuelBox','weatherBox','clearBtn','scheduleBtn','statusMsg'].forEach(id => {
+    const e = document.getElementById(id); if (e) e.style.display = 'none';
+  });
+}
+function clearTruckRouteOutputs() {
+  truckRouteLayer.clearLayers();
+  if (truckRouteTruckMarker) { map.removeLayer(truckRouteTruckMarker); truckRouteTruckMarker = null; }
+  if (truckRouteMillMarker)  { map.removeLayer(truckRouteMillMarker);  truckRouteMillMarker = null; }
+  if (truckRouteYardMarker)  { map.removeLayer(truckRouteYardMarker);  truckRouteYardMarker = null; }
+  ['truckLeg1Box','truckLeg2Box','truckRouteTotalBox','truckFuelBox','truckRouteWeatherBox','truckRouteClearBtn','truckScheduleBtn'].forEach(id => {
+    const e = document.getElementById(id); if (e) e.style.display = 'none';
+  });
 }
 
 document.getElementById('routeBtn').addEventListener('click', async () => {
@@ -1599,6 +1978,7 @@ document.getElementById('routeBtn').addEventListener('click', async () => {
   const btn = document.getElementById('routeBtn');
   btn.disabled = true; btn.textContent = 'Calculating route...';
   showStatus('statusMsg', 'Fetching route from OSRM...', false);
+  clearTruckRouteOutputs();
   routeLayer.clearLayers();
   try {
     const url = `/api/route?coords=${millCoords.lon},${millCoords.lat};${y.lon},${y.lat}&overview=full&geometries=geojson`;
@@ -1629,7 +2009,7 @@ document.getElementById('routeBtn').addEventListener('click', async () => {
         const delayMins = Math.round(delaySec / 60);
         timeDisplay += ` <span style="color:#c62828;font-size:12px;font-weight:600;">🚦 +${delayMins} min delay</span>`;
       } else if (!data._fallback && typicalSec) {
-        timeDisplay += ` <span style="color:#2e7d32;font-size:12px;">✅ Traffic clear</span>`;
+        timeDisplay += ` <span style="color:var(--cl-green-700);font-size:12px;">Traffic clear</span>`;
       }
       document.getElementById('driveTime').innerHTML = timeDisplay;
       document.getElementById('fromName').textContent = m.name;
@@ -1846,14 +2226,14 @@ async function toggleScheduleTruckPicker() {
 function selectScheduleTruck(id, name, driver) {
   scheduleSelectedTruck = { id, name, driver };
   document.getElementById('scheduleTruckLabel').innerHTML =
-    `<span style="color:#1a3a5c;font-weight:600;">🚛 ${name}</span>` +
+    `<span style="color:#1a3a5c;font-weight:600;">${name}</span>` +
     (driver ? `<span style="color:#888;margin-left:4px;">— ${driver}</span>` : '');
   document.getElementById('scheduleTruckAction').textContent = '✕ Remove';
   document.getElementById('scheduleTruckAction').onclick = function(e) {
     e.stopPropagation();
     scheduleSelectedTruck = null;
     document.getElementById('scheduleTruckLabel').textContent = 'None — tap to assign';
-    document.getElementById('scheduleTruckAction').textContent = '🚛 Assign';
+    document.getElementById('scheduleTruckAction').textContent = 'Assign';
     document.getElementById('scheduleTruckAction').onclick = null;
     document.getElementById('scheduleTruckPicker').style.display = 'none';
   };
@@ -1875,7 +2255,7 @@ function openScheduleModal(type) {
   scheduleSelectedTruck = null;
   scheduleMillCoord = null;
   document.getElementById('scheduleTruckLabel').textContent = 'None — tap to assign';
-  document.getElementById('scheduleTruckAction').textContent = '🚛 Assign';
+  document.getElementById('scheduleTruckAction').textContent = 'Assign';
   document.getElementById('scheduleTruckAction').onclick = null;
   document.getElementById('scheduleTruckPicker').style.display = 'none';
 
@@ -1898,9 +2278,10 @@ function openScheduleModal(type) {
               `<strong>Mill:</strong> ${millOpt ? millOpt.textContent : '—'}<br>` +
               `<strong>Yard:</strong> ${yardOpt ? yardOpt.textContent : '—'}<br>` +
               `<strong>Total Distance:</strong> ${dist}`;
-    // Pre-select the truck from the truck route tab
-    if (truckOpt && truckOpt.value) {
-      selectScheduleTruck(truckOpt.value, truckOpt.textContent.trim(), '');
+    // Pre-select the truck from the truck route tab (use the real vehicle id, not the option index)
+    if (truckOpt && truckOpt.value !== '') {
+      const v = truckRouteVehicles[parseInt(truckOpt.value)];
+      if (v) selectScheduleTruck(v.id, v.name, v.driver || '');
     }
     if (window._lastTruckMillCoord) scheduleMillCoord = window._lastTruckMillCoord;
   }
@@ -2145,7 +2526,7 @@ function openDayDrawer(dateStr) {
           <span class="today-status-badge status-${status}">${status}</span>
         </div>
         <div style="margin-top:4px;font-size:13px;">${escapeHtml(mill)} → ${escapeHtml(yard)}</div>
-        <div style="margin-top:2px;font-size:11px;color:#666;">🚛 ${truck}${s.distance ? ' • ' + escapeHtml(s.distance) : ''}</div>
+        <div style="margin-top:2px;font-size:11px;color:#666;">${truck}${s.distance ? ' • ' + escapeHtml(s.distance) : ''}</div>
       </div>`;
     }).join('');
 
@@ -2184,7 +2565,7 @@ function openScheduleDetail(scheduleId) {
 
   const truckAction = s.truck
     ? ''
-    : `<button class="btn btn-primary" style="width:auto;padding:6px 14px;font-size:12px;background:#e65100;margin-right:6px;" onclick="openAssignTruckPanel('${s.id}');closeDayDrawer();">🚛 Assign Truck</button>`;
+    : `<button class="btn btn-primary" style="width:auto;padding:6px 14px;font-size:12px;background:#e65100;margin-right:6px;" onclick="openAssignTruckPanel('${s.id}');closeDayDrawer();">Assign Truck</button>`;
 
   const deleteAction = `<button class="btn btn-secondary" style="width:auto;padding:6px 14px;font-size:12px;background:#c62828;color:white;" onclick="deleteSchedule('${s.id}');closeDayDrawer();">🗑 Delete</button>`;
 
@@ -2197,7 +2578,7 @@ function openScheduleDetail(scheduleId) {
 
   modal.innerHTML = `
     <div class="modal-card" style="width:560px;max-height:85vh;overflow-y:auto;">
-      <h3>📅 Route Details <span class="today-status-badge status-${status}" style="margin-left:6px;">${status}</span></h3>
+      <h3>Route Details <span class="today-status-badge status-${status}" style="margin-left:6px;">${status}</span></h3>
       <div style="font-size:13px;line-height:1.7;margin:12px 0;">
         <div><strong>Scheduled:</strong> ${escapeHtml(when)}</div>
         <div><strong>Mill:</strong> ${escapeHtml(mill)}</div>
@@ -2226,53 +2607,43 @@ function renderHosBreakdown(hp) {
   const timeOnly = iso => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   const dateOnly = iso => new Date(iso).toLocaleDateString([], { month: 'short', day: 'numeric' });
 
-  const segmentIcons = { drive: '🚚', break: '☕', rest: '🛌' };
-  const segmentColors = { drive: '#1565c0', break: '#e65100', rest: '#6a1b9a' };
+  const segmentIcons = { drive: 'D', break: 'B', rest: 'R' };
 
-  const segsHtml = hp.segments.map((seg, i) => {
+  const segsHtml = hp.segments.map((seg) => {
     const startDate = new Date(seg.start);
     const endDate = new Date(seg.end);
     const crossesDay = startDate.toDateString() !== endDate.toDateString();
     const startLabel = `${dateOnly(seg.start)} ${timeOnly(seg.start)}`;
     const endLabel = crossesDay ? `${dateOnly(seg.end)} ${timeOnly(seg.end)}` : timeOnly(seg.end);
     const icon = segmentIcons[seg.type] || '•';
-    const color = segmentColors[seg.type] || '#555';
-    const reason = seg.reason ? `<div style="font-size:10px;color:#888;margin-top:2px;">${escapeHtml(seg.reason)}</div>` : '';
-    return `<div style="display:flex;gap:8px;padding:6px 8px;border-left:3px solid ${color};background:#f7f9fb;margin-bottom:4px;border-radius:4px;font-size:12px;">
-      <div style="font-size:16px;">${icon}</div>
-      <div style="flex:1;">
-        <div><strong style="color:${color};text-transform:uppercase;font-size:11px;">${seg.type}</strong> • ${hrs(seg.durationSec)}</div>
-        <div style="color:#555;font-size:11px;">${startLabel} → ${endLabel}</div>
+    const reason = seg.reason ? `<div style="font-size:10px;color:var(--ink-4);margin-top:2px;">${escapeHtml(seg.reason)}</div>` : '';
+    return `<div class="hos-seg ${seg.type}">
+      <div class="hos-seg-ic">${icon}</div>
+      <div class="hos-seg-body">
+        <div class="hsb-top">${escapeHtml(seg.type)} · ${hrs(seg.durationSec)}</div>
+        <div class="hsb-sub">${startLabel} → ${endLabel}</div>
         ${reason}
       </div>
     </div>`;
   }).join('');
 
   const violations = (hp.violations || []).map(v =>
-    `<div style="background:#fff3e0;border-left:3px solid #e65100;padding:6px 8px;margin-bottom:4px;border-radius:4px;font-size:11px;color:#555;">
-      ⚠️ <strong>${escapeHtml(v.type)}</strong>: ${escapeHtml(v.message)}
-    </div>`
+    `<div class="hos-violation">⚠️ <strong>${escapeHtml(v.type)}</strong> · ${escapeHtml(v.message)}</div>`
   ).join('');
 
   return `
-    <div style="background:white;border:1px solid #dde3ea;border-radius:8px;padding:10px;margin-top:12px;">
-      <div style="font-weight:700;color:#1a3a5c;font-size:13px;margin-bottom:8px;">
-        🛣 DOT Hours-of-Service Projection
+    <div class="result-box" style="margin-top:12px;">
+      <div class="result-title">DOT Hours-of-Service Projection</div>
+      <div class="hos-totals">
+        <div class="hos-tot"><div class="htv">${hrs(hp.totalElapsedSec)}</div><div class="htl">Elapsed</div></div>
+        <div class="hos-tot"><div class="htv">${hrs(hp.drivingSec)}</div><div class="htl">Driving</div></div>
+        <div class="hos-tot"><div class="htv">${hrs(hp.breakSec)}</div><div class="htl">Break</div></div>
+        <div class="hos-tot"><div class="htv">${hrs(hp.restSec)}</div><div class="htl">Rest</div></div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;font-size:11px;margin-bottom:10px;">
-        <div><div style="color:#888;">Total elapsed</div><strong>${hrs(hp.totalElapsedSec)}</strong></div>
-        <div><div style="color:#888;">Driving</div><strong>${hrs(hp.drivingSec)}</strong></div>
-        <div><div style="color:#888;">Break</div><strong>${hrs(hp.breakSec)}</strong></div>
-        <div><div style="color:#888;">Rest</div><strong>${hrs(hp.restSec)}</strong></div>
-      </div>
-      <div style="font-size:11px;color:#555;margin-bottom:6px;">
-        Projected delivery: <strong>${new Date(hp.deliveryEta).toLocaleString()}</strong>
-      </div>
+      <div class="hos-eta"><div style="font-size:10px;opacity:.8;text-transform:uppercase;letter-spacing:.5px;">Projected Delivery</div><div class="he-val">${new Date(hp.deliveryEta).toLocaleString()}</div></div>
       ${violations}
       ${segsHtml}
-      <div style="font-size:10px;color:#999;margin-top:8px;border-top:1px solid #eee;padding-top:6px;">
-        Property-carrying CMV rules: 11h daily max · 14h on-duty window · 30min break after 8h · 10h rest · 70/8 weekly cap
-      </div>
+      <div class="hos-footnote">Property-carrying CMV rules: 11h daily max · 14h on-duty window · 30min break after 8h · 10h rest · 70/8 weekly cap</div>
     </div>
   `;
 }
@@ -2513,17 +2884,27 @@ let todayMapLayer       = null;   // Leaflet LayerGroup for today's routes (sepa
 let todayRouteLines     = new Map();  // scheduleId -> Leaflet polyline
 
 async function initTodayTab() {
-  // Set date input to today by default
+  // Fleet vehicles + KPIs refresh globally (see startFleetConsole); here we just
+  // make sure the routes list reflects the selected date.
   document.getElementById('todayDateInput').value = todaySelectedDate;
-  // Create map layer group if not present
   if (!todayMapLayer) todayMapLayer = L.layerGroup().addTo(map);
-  // Ensure trucks are visible (share the existing truckLayer)
-  if (typeof toggleTrucks === 'function') {
-    const btn = document.getElementById('truckToggleBtn');
-    if (btn && btn.textContent.includes('Show')) toggleTrucks();
-  }
+  await loadTodayRoutes();
+  renderTodayOnMap();
+}
+
+// Always-on ops console: fleet table, KPI strip, footer, map fleet + live clock.
+async function startFleetConsole() {
+  document.getElementById('todayDateInput').value = todaySelectedDate;
+  if (!todayMapLayer) todayMapLayer = L.layerGroup().addTo(map);
+  tickClock(); setInterval(tickClock, 1000);
+  if (!trucksVisible) toggleTrucks();   // show fleet markers by default
   await refreshTodayData();
   startTodayAutoRefresh();
+}
+
+function tickClock() {
+  const el = document.getElementById('opsClock');
+  if (el) el.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
 
 function startTodayAutoRefresh() {
@@ -2558,8 +2939,47 @@ async function loadTodayVehicles(silent) {
     todayVehicles = data.vehicles || [];
     renderTodayVehicleList();
   } catch (e) {
-    if (!silent) document.getElementById('todayVehicleList').innerHTML = `<div style="padding:12px;color:#c62828;">Error: ${escapeHtml(e.message)}</div>`;
+    if (!silent) document.getElementById('vehTableBody').innerHTML = `<div class="veh-empty" style="color:var(--cl-red-600)">Error: ${escapeHtml(e.message)}</div>`;
   }
+}
+
+// Relative "last seen" for the telemetry table.
+function seenAgo(updated) {
+  if (!updated) return '—';
+  const ms = Date.now() - new Date(updated).getTime();
+  if (isNaN(ms) || ms < 0) return '—';
+  const m = Math.floor(ms / 60000);
+  if (m < 1) return 'now';
+  if (m < 60) return m + 'm';
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + 'h';
+  return Math.floor(h / 24) + 'd';
+}
+
+// KPI strip + footer counters, derived from the live fleet.
+function renderFleetStats() {
+  const v = todayVehicles || [];
+  const total = v.length;
+  const moving = v.filter(x => parseFloat(x.speed) > 0 && x.engineOn).length;
+  const idling = v.filter(x => parseFloat(x.speed) === 0 && x.engineOn).length;
+  const off    = v.filter(x => !x.engineOn).length;
+  const speeding = v.filter(x => x.isSpeeding).length;
+  const movers = v.filter(x => parseFloat(x.speed) > 0);
+  const avgSpd = movers.length ? Math.round(movers.reduce((s, x) => s + (parseFloat(x.speed) || 0), 0) / movers.length) : 0;
+  const routes = (todayRoutes || []).length;
+  const set = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
+  const bar = (id, w) => { const e = document.getElementById(id); if (e) e.style.width = w; };
+  const pad = n => String(n).padStart(2, '0');
+  const pct = (n, d) => (d ? Math.round(n / d * 100) : 0) + '%';
+  set('kpiFleet', total || 0);
+  set('kpiMoving', pad(moving)); bar('kpiMovingBar', pct(moving, total));
+  set('kpiIdling', pad(idling)); bar('kpiIdlingBar', pct(idling, total));
+  set('kpiOff', pad(off));       bar('kpiOffBar', pct(off, total));
+  set('kpiRoutes', pad(routes)); bar('kpiRoutesBar', Math.min(100, routes * 12) + '%');
+  set('kpiAvgSpd', avgSpd);      bar('kpiAvgSpdBar', Math.min(100, Math.round(avgSpd / 70 * 100)) + '%');
+  set('kpiAlerts', pad(speeding)); bar('kpiAlertsBar', Math.min(100, (total ? speeding / total * 300 : 0)) + '%');
+  set('footMoving', moving); set('footIdle', idling); set('footOff', off);
+  set('footUpdated', new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
 }
 
 function renderTodayRoutesList() {
@@ -2570,7 +2990,8 @@ function renderTodayRoutesList() {
   label.textContent = `${isToday ? "Today's" : dateLabel + "'s"} Routes (${todayRoutes.length})`;
 
   if (todayRoutes.length === 0) {
-    list.innerHTML = '<div style="padding:16px;text-align:center;color:#888;font-size:12px;">No routes scheduled for this day.</div>';
+    list.innerHTML = '<div class="c-empty">No routes scheduled for this day.</div>';
+    renderFleetStats();
     return;
   }
 
@@ -2586,44 +3007,54 @@ function renderTodayRoutesList() {
       <div class="today-route-item ${isSel}" onclick="selectTodayRoute('${r.id}')">
         <div><span class="today-item-time">${time}</span>${statusBadge}</div>
         <div class="today-item-route">${escapeHtml(mill)} → ${escapeHtml(yard)}</div>
-        <div class="today-item-meta">🚛 ${escapeHtml(truck)} • ${escapeHtml(r.distance || '—')}</div>
+        <div class="today-item-meta">${escapeHtml(truck)} · ${escapeHtml(r.distance || '—')}</div>
       </div>
     `;
   }).join('');
+  renderFleetStats();
 }
 
+const VEH_STAT = { moving: ['Mov', 'var(--st-move)'], idle: ['Idle', 'var(--st-idle)'], off: ['Off', 'var(--st-off)'] };
+function vehState(v) { return parseFloat(v.speed) > 0 && v.engineOn ? 'moving' : (v.engineOn ? 'idle' : 'off'); }
+
 function renderTodayVehicleList() {
-  const list = document.getElementById('todayVehicleList');
+  const list = document.getElementById('vehTableBody');
+  if (!list) return;
   const f = todayVehicleFilter.toLowerCase();
+  const rank = { moving: 0, idle: 1, off: 2 };
   const filtered = todayVehicles.filter(v => {
     if (!f) return true;
-    return (v.name + ' ' + (v.driver || '') + ' ' + (v.city || '') + ' ' + (v.state || '') + ' ' + v.type).toLowerCase().includes(f);
+    return (v.name + ' ' + (v.driver || '') + ' ' + (v.operator || '') + ' ' + (v.city || '') + ' ' + (v.state || '') + ' ' + v.type).toLowerCase().includes(f);
   }).sort((a, b) => {
-    if (a.type !== b.type) return a.type === 'truck' ? -1 : 1;
-    return (a.name || '').localeCompare(b.name || '');
+    const r = rank[vehState(a)] - rank[vehState(b)];
+    return r !== 0 ? r : (a.name || '').localeCompare(b.name || '');
   });
-  document.getElementById('todayVehicleCount').textContent = `${filtered.length} of ${todayVehicles.length}`;
+  const cnt = document.getElementById('vehCount');
+  if (cnt) cnt.textContent = `${filtered.length} of ${todayVehicles.length}`;
 
   if (filtered.length === 0) {
-    list.innerHTML = '<div style="padding:12px;text-align:center;color:#888;font-size:12px;">No vehicles match.</div>';
+    list.innerHTML = '<div class="veh-empty">No vehicles match.</div>';
+    renderFleetStats();
     return;
   }
 
   list.innerHTML = filtered.map(v => {
-    const isMoving = parseFloat(v.speed) > 0;
-    const statusIcon = v.engineOn ? (isMoving ? '🟢' : '🟡') : '🔴';
-    const op = v.operator || v.driver || '';
-    const label = op ? `${v.name} – ${op}` : v.name;
+    const st = vehState(v);
+    const [label, color] = VEH_STAT[st];
     const city = [v.city, v.state].filter(Boolean).join(', ') || 'Unknown';
+    const mph = Math.round(parseFloat(v.speed) || 0);
     const isSel = String(v.id) === String(todaySelectedVehicleId) ? 'selected' : '';
-    const iconColor = v.type === 'trailer' ? '#888' : '#1565c0';
     return `
-      <div class="today-vehicle-item ${isSel}" onclick="selectTodayVehicle('${escapeHtml(String(v.id))}')">
-        <div style="color:${iconColor};">${vehicleIcon(v.type)}<strong style="color:#222;">${escapeHtml(label)}</strong> ${statusIcon}</div>
-        <div class="today-item-meta">📍 ${escapeHtml(city)}</div>
+      <div class="veh-row ${isSel}" onclick="selectTodayVehicle('${escapeHtml(String(v.id))}')">
+        <span class="veh-id" title="${escapeHtml(v.operator || v.driver || '')}">${escapeHtml(v.name)}</span>
+        <span class="veh-stat" style="color:${color}"><span class="veh-sd" style="background:${color}"></span>${label}</span>
+        <span class="veh-loc" title="${escapeHtml(city)}">${escapeHtml(city)}</span>
+        <span class="veh-num">${mph}</span>
+        <span class="veh-num" style="color:var(--s-400)">${seenAgo(v.updated)}</span>
       </div>
     `;
   }).join('');
+  renderFleetStats();
 }
 
 function onTodayVehicleFilterChange(v) { todayVehicleFilter = v; renderTodayVehicleList(); }
@@ -2673,8 +3104,8 @@ function renderTodayOnMap() {
       ${r.truck ? 'Truck: ' + escapeHtml(r.truck.name) + (r.truck.driver ? ' / ' + escapeHtml(r.truck.driver) : '') + '<br>' : ''}
       <span style="color:${color};font-weight:700;">${r.status}</span>`).addTo(todayMapLayer);
 
-    const millIcon = L.circleMarker([mill.lat, mill.lon], { radius: 6, color: '#c62828', fillColor: '#e53935', fillOpacity: 0.9, weight: 2 }).bindPopup(`🏭 <strong>${escapeHtml(mill.name)}</strong>`).addTo(todayMapLayer);
-    const yardIcon = L.circleMarker([yard.lat, yard.lon], { radius: 6, color: '#1565c0', fillColor: '#1e88e5', fillOpacity: 0.9, weight: 2 }).bindPopup(`🏪 <strong>${escapeHtml(yard.storeNumber)}</strong> ${escapeHtml(yard.city)}`).addTo(todayMapLayer);
+    const millIcon = L.marker([mill.lat, mill.lon], { icon: endpointIcon('mill') }).bindPopup(`<strong>${escapeHtml(mill.name)}</strong>`).addTo(todayMapLayer);
+    const yardIcon = L.marker([yard.lat, yard.lon], { icon: endpointIcon('yard') }).bindPopup(`<strong>${escapeHtml(yard.storeNumber)}</strong> ${escapeHtml(yard.city)}`).addTo(todayMapLayer);
 
     todayRouteLines.set(r.id, line);
     bounds.push([mill.lat, mill.lon], [yard.lat, yard.lon]);
@@ -3173,7 +3604,7 @@ function renderSettingsVehicles() {
         <td>${statusIcon} ${statusText}</td>
         <td>${escapeHtml(location)}</td>
         <td style="font-size:11px;" title="${escapeHtml(new Date(v.updated || 0).toLocaleString())}">${updated}</td>
-        <td class="actions"><button class="btn-sm btn-edit" onclick="zoomToVehicleFromSettings('${escapeHtml(String(v.id))}')">📍 Map</button></td>
+        <td class="actions"><button class="btn-sm btn-edit" onclick="zoomToVehicleFromSettings('${escapeHtml(String(v.id))}')">Map</button></td>
       </tr>
     `;
   }).join('');
@@ -3272,12 +3703,16 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', () => switchSettingsTab(btn.dataset.settingsTab));
   });
 });
+
+// Boot the always-on ops console (clock, fleet table, KPI strip, footer, map fleet).
+// Placed last so every module-level `let` above is initialized (no TDZ).
+startFleetConsole();
 </script>
 
 <!-- Schedule Modal -->
 <div class="schedule-modal" id="scheduleModal" style="display:none;" onclick="if(event.target===this)closeScheduleModal()">
   <div class="modal-card">
-    <h3>📅 Schedule This Route</h3>
+    <h3>Schedule This Route</h3>
     <div id="scheduleModalSummary" style="font-size:13px;color:#555;background:#f7f9fb;border-radius:6px;padding:10px;margin-bottom:8px;"></div>
     <label>Date</label>
     <input type="date" id="scheduleDate" />
@@ -3287,7 +3722,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <div id="scheduleTruckArea">
       <div id="scheduleTruckDisplay" style="font-size:13px;color:#555;padding:8px 10px;background:#f0f2f5;border-radius:4px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;" onclick="toggleScheduleTruckPicker()">
         <span id="scheduleTruckLabel">None — tap to assign</span>
-        <span style="color:#e65100;font-weight:600;font-size:12px;" id="scheduleTruckAction">🚛 Assign</span>
+        <span style="color:#e65100;font-weight:600;font-size:12px;" id="scheduleTruckAction">Assign</span>
       </div>
       <div id="scheduleTruckPicker" style="display:none;border:1px solid #dde3ea;border-radius:6px;margin-top:4px;max-height:200px;overflow-y:auto;">
         <div id="scheduleTruckList" style="font-size:12px;"></div>
@@ -3306,7 +3741,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <!-- Assign Truck Modal -->
 <div class="schedule-modal" id="assignTruckModal" style="display:none;" onclick="if(event.target===this)closeAssignTruckModal()">
   <div class="modal-card" style="max-width:460px;max-height:80vh;">
-    <h3>🚛 Assign Truck</h3>
+    <h3>Assign Truck</h3>
     <div id="assignTruckInfo" style="font-size:12px;color:#555;background:#f7f9fb;border-radius:6px;padding:8px 10px;margin-bottom:8px;"></div>
     <div style="font-size:11px;color:#888;margin-bottom:6px;">Trucks sorted by distance to mill (closest first):</div>
     <div id="assignTruckList" style="max-height:400px;overflow-y:auto;border:1px solid #dde3ea;border-radius:6px;"></div>
@@ -3319,7 +3754,7 @@ document.addEventListener('DOMContentLoaded', () => {
 <!-- Settings Modal -->
 <div class="schedule-modal settings-modal" id="settingsModal" style="display:none;" onclick="if(event.target===this)closeSettingsModal()">
   <div class="modal-card">
-    <h3>⚙️ Settings</h3>
+    <h3>Settings</h3>
     <div class="tab-bar">
       <button class="tab-btn active" data-settings-tab="mills">Mills</button>
       <button class="tab-btn" data-settings-tab="yards">Yards</button>
@@ -3415,7 +3850,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="settings-toolbar">
         <input type="search" placeholder="Search vehicles by #, operator, description, city..." oninput="filterVehiclesSettings(this.value)" />
         <span style="font-size:11px;color:#888;" id="settingsVehiclesCount"></span>
-        <button class="btn-add" onclick="loadSettingsVehicles()" style="background:#555;">🔄 Refresh</button>
+        <button class="btn-add" onclick="loadSettingsVehicles()" style="background:#555;">Refresh</button>
       </div>
       <div style="font-size:11px;color:#888;margin-bottom:6px;">
         Source: IntelliShift (read-only). Operator and vehicle assignment must be edited there.
@@ -3470,10 +3905,10 @@ document.addEventListener('DOMContentLoaded', () => {
 <div class="schedule-modal drivers-modal" id="driversModal" style="display:none;" onclick="if(event.target===this)closeDriversModal()">
   <div class="modal-card">
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-      <h3 style="margin:0;">🧑‍✈️ Drivers</h3>
+      <h3 style="margin:0;">Drivers</h3>
       <span id="driversCount" style="font-size:12px;color:#888;"></span>
       <div style="margin-left:auto;">
-        <button class="btn-add" onclick="loadDrivers()" style="background:#555;">🔄 Refresh</button>
+        <button class="btn-add" onclick="loadDrivers()" style="background:#555;">Refresh</button>
       </div>
     </div>
     <div id="driversSummary" class="drivers-summary"></div>
